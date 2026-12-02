@@ -372,10 +372,10 @@ const LISTA_MATERIE = [
     }
 
     // DISCORD LOGIN
-    document.getElementById("btn-discord-login").onclick = () => {
-      const url = `https://discord.com/api/oauth2/authorize?client_id=${1469524509106110484}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
-      window.location.href = url;
-    };
+document.getElementById("btn-discord-login").onclick = () => {
+  const uri = encodeURIComponent(window.location.origin + window.location.pathname);
+  window.location.href = `https://discord.com/api/oauth2/authorize?client_id=1469524509106110484&redirect_uri=${uri}&response_type=token&scope=identify`;
+};
 
     document.getElementById("btn-logout").onclick = () => {
       localStorage.removeItem("fazbear_college_discord_id");
