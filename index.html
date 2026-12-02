@@ -388,7 +388,7 @@ const LISTA_MATERIE = [
       const hash = new URLSearchParams(window.location.hash.substring(1));
       const accessToken = hash.get("access_token");
       // MODALITÀ TEST LOCALE (ricordati di togliere l'ID fisso prima di metterlo online)
-let discordId = localStorage.getItem("fazbear_college_discord_id") || "477766915096313867";
+let discordId = localStorage.getItem("fazbear_college_discord_id") || "";
 
       if (accessToken) {
         window.history.replaceState({}, document.title, window.location.pathname);
