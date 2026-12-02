@@ -39,224 +39,264 @@
     </div>
   </div>
 
-  <!-- HEADER -->
-  <header class="glass sticky top-0 z-40 border-b border-white/5 px-6 py-4">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-6">
-      <div class="flex items-center gap-4">
-        <div class="bg-indigo-600 p-2 rounded-lg shadow-lg shadow-indigo-500/20 text-xl">🎓</div>
-        <div>
-          <h1 class="font-black text-xl tracking-tight text-white uppercase">Fazbear College</h1>
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-[0.1em]">Academic System Online</p>
+  <!-- =========================================================
+       LAYOUT PRINCIPALE CON SIDEBAR + SCHERMATE PROGRESSIVE
+  ========================================================== -->
+  <div class="flex min-h-screen">
+
+    <!-- SIDEBAR (Visibile sempre agli Studenti; per lo Staff mostra i link rapidi) -->
+    <aside id="app-sidebar" class="w-64 shrink-0 bg-[#0b0f1a] border-r border-white/5 flex flex-col justify-between p-5 hidden md:flex">
+      <div class="space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="bg-indigo-600 p-2 rounded-xl text-xl shadow-lg shadow-indigo-500/20">🎓</div>
+          <div>
+            <h1 class="font-black text-base tracking-tight text-white uppercase">Fazbear College</h1>
+            <p class="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">A.A. 2026/2027</p>
           </div>
         </div>
+
+        <!-- Menu Navigazione Dinamico (popolato da JS in base a Staff o Studente) -->
+        <nav id="sidebar-menu" class="space-y-1.5 text-xs font-bold"></nav>
       </div>
 
-      <div class="flex items-center gap-4 bg-black/20 p-1.5 rounded-2xl border border-white/5">
-        <select id="select-semestre" class="bg-transparent border-none text-sm font-semibold text-slate-300 focus:ring-0 px-3 cursor-pointer">
-          <option value="ALL">Intero Anno</option>
-          <option value="1° Semestre">1° Semestre</option>
-          <option value="2° Semestre">2° Semestre</option>
-        </select>
-
-        <select id="select-studente" class="hidden bg-slate-800 border-none text-sm rounded-xl px-3 py-1.5 text-indigo-300 font-bold">
-          <!-- Popolato da JS -->
-        </select>
-
-        <div class="flex items-center gap-3 pl-3 border-l border-white/10">
-          <div class="text-right hidden sm:block">
-            <div id="user-name" class="text-sm font-bold text-white leading-none">Caricamento...</div>
-            <div id="user-role" class="text-[9px] text-indigo-400 font-black uppercase">STUDENTE</div>
+      <!-- Profilo Loggato in basso -->
+      <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="user-avatar" src="" alt="Avatar" class="w-9 h-9 rounded-xl object-cover bg-slate-800" />
+          <div class="min-w-0">
+            <div id="user-name" class="text-xs font-bold text-white truncate">-</div>
+            <div id="user-role" class="text-[9px] text-indigo-400 font-black uppercase">-</div>
           </div>
-          <img id="user-avatar" src="" alt="Avatar" class="w-10 h-10 rounded-xl object-cover ring-2 ring-indigo-500/20 bg-slate-800" />
-          <button id="btn-logout" class="p-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500 hover:text-white transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+        </div>
+        <button id="btn-logout" title="Esci" class="p-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500 hover:text-white transition-colors">
+          ✕
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENITORE DESTRO -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Topbar minimale con filtro Semestre -->
+      <header class="glass sticky top-0 z-30 border-b border-white/5 px-6 py-3.5 flex items-center justify-between gap-4">
+        <div id="breadcrumb-title" class="text-sm font-black uppercase tracking-wider text-white">Portale Accademico</div>
+
+        <div class="flex items-center gap-3">
+          <select id="select-semestre" class="bg-slate-900 border border-white/10 rounded-xl text-xs font-bold text-slate-200 px-3 py-2 cursor-pointer">
+            <option value="ALL">Intero Anno</option>
+            <option value="1° Semestre">1° Semestre</option>
+            <option value="2° Semestre">2° Semestre</option>
+          </select>
+
+          <button id="btn-open-staff-modal" class="hidden px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition-all cursor-pointer">
+            ⚡ Registra Esame / Nota
           </button>
         </div>
-      </div>
-    </div>
-  </header>
+      </header>
 
-  <!-- =========================================================
-       1. BARRA DI CLASSE (SEZIONE A / B / C)
-  ========================================================== -->
-  <nav class="bg-[#0b0f1a] border-b border-white/5 overflow-x-auto">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-3 px-6 py-2.5">
-      <!-- Selettore Sezione a sinistra come nel Faz-Portal -->
-      <select id="select-classe" class="bg-indigo-600/20 border border-indigo-500/40 rounded-xl px-4 py-2 text-xs font-black uppercase tracking-wider text-indigo-300 focus:outline-none">
-        <option value="">Caricamento classi...</option>
-      </select>
+        <main class="flex-1 max-w-7xl w-full mx-auto p-6 md:p-8 space-y-8">
 
-      <div class="h-5 w-px bg-white/10 mx-1"></div>
+        <!-- =====================================================
+             1. HOME STAFF (Pagina Iniziale Staff)
+        ====================================================== -->
+        <section id="view-home" class="view-screen hidden space-y-6">
+          <div class="glass-card p-8">
+            <h2 class="text-2xl font-black text-white">Bentornato nel Portale Docenti</h2>
+            <p class="text-sm text-slate-400 mt-1">Seleziona un'area per iniziare.</p>
 
-      <!-- Viste di Classe -->
-      <button data-tab="agenda" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-lg shadow-indigo-500/20 transition-all">
-        📅 Diario &amp; Appello Classe
-      </button>
-      <button data-tab="tabellone" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 font-bold text-xs transition-all">
-        📊 Tabellone Valutazioni
-      </button>
-      <button data-tab="studenti" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 font-bold text-xs transition-all">
-        👥 Elenco Studenti
-      </button>
-      <button data-tab="bacheca" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 font-bold text-xs transition-all">
-        📢 Bacheca Campus
-      </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+              <button onclick="window.openView('view-hub-classi')" class="glass-card p-6 text-left hover:border-indigo-500/50 transition-all group">
+                <div class="text-3xl mb-3">🏫</div>
+                <div class="font-black text-base text-white group-hover:text-indigo-400">Hub Classi &amp; Sezioni</div>
+                <p class="text-xs text-slate-400 mt-1">Scegli una classe, consulta il tabellone, l'elenco studenti e i profili.</p>
+              </button>
 
-      <!-- Tasto Interattivo Staff -->
-      <button id="btn-open-staff-modal" class="hidden ml-auto whitespace-nowrap px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-400 hover:text-slate-950 font-black text-xs border border-amber-500/30 transition-all cursor-pointer">
-        ⚡ REGISTRA ESAME / NOTA
-      </button>
-    </div>
-  </nav>
-
-  <!-- =========================================================
-       2. SOTTO-BARRA FASCICOLO SINGOLO STUDENTE
-  ========================================================== -->
-  <div class="bg-slate-950/60 border-b border-white/5 px-6 py-2">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-3 text-xs">
-      <span class="text-slate-500 font-bold uppercase tracking-wider">Fascicolo Studente:</span>
-      <span id="label-studente-corrente" class="text-white font-black bg-white/5 px-3 py-1 rounded-lg">-</span>
-      <button data-tab="libretto" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 font-bold transition-all">
-        📘 Libretto Personale
-      </button>
-      <button data-tab="note" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 font-bold transition-all">
-        ⚠️ Provvedimenti &amp; Note (<span id="count-note-badge">0</span>)
-      </button>
-    </div>
-  </div>
-
-  <main class="flex-1 max-w-7xl w-full mx-auto p-6 md:p-8 space-y-8">
-
-    <!-- VISTA CLASSE 1: DIARIO LEZIONI & APPELLO DI SEZIONE -->
-    <section id="tab-agenda" class="tab-content space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 glass-card p-6 space-y-6">
-          <div class="flex flex-wrap justify-between items-center gap-4">
-            <h2 class="text-xl font-black text-white">Diario Lezioni • <span id="agenda-classe-title" class="text-indigo-400">Sezione -</span></h2>
-            <input type="date" id="agenda-date" class="bg-slate-900 border border-white/10 rounded-xl px-4 py-2 text-white text-xs font-bold" />
+              <button onclick="window.openView('view-bacheca')" class="glass-card p-6 text-left hover:border-indigo-500/50 transition-all group">
+                <div class="text-3xl mb-3">📢</div>
+                <div class="font-black text-base text-white group-hover:text-indigo-400">Bacheca Campus</div>
+                <p class="text-xs text-slate-400 mt-1">Pubblica e consulta gli avvisi ufficiali del College.</p>
+              </button>
+            </div>
           </div>
+        </section>
 
-          <form id="form-firma-college" class="hidden grid grid-cols-1 md:grid-cols-4 gap-3 pb-6 border-b border-white/5">
-            <select id="firma-fascia" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-white">
-              <option value="09:00 - 11:00">Blocco A (09-11)</option>
-              <option value="11:00 - 13:00">Blocco B (11-13)</option>
-              <option value="14:00 - 16:00">Blocco C (14-16)</option>
-              <option value="16:00 - 18:00">Blocco D (16-18)</option>
-            </select>
-            <select id="firma-materia" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-bold"></select>
-            <input type="text" id="firma-argomento" placeholder="Argomento lezione..." required
-              class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
-            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl px-4 py-2 text-xs uppercase tracking-wider">
-              Firma Registro
+        <!-- =====================================================
+             2. HUB CLASSI (Scelta della Classe da assignments)
+        ====================================================== -->
+        <section id="view-hub-classi" class="view-screen hidden space-y-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-2xl font-black text-white">Hub Classi</h2>
+              <p class="text-xs text-slate-400">Scegli una sezione per aprire il tabellone, il diario e l'elenco studenti.</p>
+            </div>
+            <button onclick="window.openView('view-home')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300">
+              ⬅ Torna alla Home
             </button>
-          </form>
-
-          <div id="agenda-list" class="space-y-3"></div>
-        </div>
-
-        <!-- Appello Presenze della Sezione -->
-        <div class="glass-card p-6 space-y-4">
-          <h3 class="text-base font-black text-white">📋 Appello di Classe</h3>
-          <div id="appello-list" class="space-y-2"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VISTA CLASSE 2: TABELLONE VALUTAZIONI (TABELLA COMPLETA) -->
-    <section id="tab-tabellone" class="tab-content hidden space-y-6">
-      <div class="glass rounded-3xl overflow-hidden shadow-2xl">
-        <div class="px-8 py-5 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
-          <h2 class="text-lg font-bold text-white">Tabellone Voti e Medie di Classe</h2>
-          <span id="badge-classe-attiva" class="text-[10px] bg-indigo-500/10 text-indigo-400 px-3 py-1 rounded-full font-black uppercase">Sezione -</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead id="tabellone-thead" class="bg-black/30 text-slate-400 uppercase font-black"></thead>
-            <tbody id="tabellone-tbody" class="divide-y divide-white/5"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- VISTA CLASSE 3: ELENCO STUDENTI -->
-    <section id="tab-studenti" class="tab-content hidden space-y-6">
-      <div class="glass rounded-3xl p-6 space-y-4">
-        <h2 class="text-lg font-bold text-white">Elenco Studenti della Sezione</h2>
-        <div id="studenti-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-    </section>
-
-    <!-- VISTA CLASSE 4: BACHECA -->
-    <section id="tab-bacheca" class="tab-content hidden space-y-6">
-      <div class="max-w-3xl mx-auto space-y-6">
-        <h2 class="text-2xl font-black text-white text-center">Bacheca Annunci Campus</h2>
-        <form id="form-bacheca" class="hidden flex gap-3">
-          <input type="text" id="bacheca-testo" placeholder="Nuovo annuncio..." required
-            class="flex-1 bg-slate-900 border border-white/10 rounded-2xl px-6 py-3 text-white text-sm" />
-          <button type="submit" class="bg-indigo-600 px-8 py-3 rounded-2xl text-white font-bold text-sm">Pubblica</button>
-        </form>
-        <div id="bacheca-list" class="space-y-4"></div>
-      </div>
-    </section>
-
-    <!-- VISTA STUDENTE 1: LIBRETTO PERSONALE -->
-    <section id="tab-libretto" class="tab-content hidden space-y-8">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="glass-card p-6 flex flex-col">
-          <span class="text-xs font-black text-indigo-400 uppercase tracking-widest mb-2">Media Generale</span>
-          <div class="flex items-end gap-2">
-            <span id="kpi-media" class="text-4xl font-black text-white leading-none">-</span>
-            <span class="text-slate-500 font-bold mb-1">/ 10</span>
           </div>
-        </div>
-        <div class="glass-card p-6 flex flex-col">
-          <span class="text-xs font-black text-emerald-400 uppercase tracking-widest mb-2">Crediti Acquisiti</span>
-          <div class="flex items-end gap-2">
-            <span id="kpi-cfu" class="text-4xl font-black text-emerald-400 leading-none">0</span>
-            <span class="text-slate-500 font-bold mb-1">CFU</span>
+          <div id="hub-classi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- =====================================================
+             3. SPAZIO CLASSE (Tabellone + Elenco Studenti + Diario)
+        ====================================================== -->
+        <section id="view-spazio-classe" class="view-screen hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 glass-card p-5">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">🏫</span>
+              <div>
+                <h2 id="classe-header-title" class="text-xl font-black text-white">Sezione -</h2>
+                <p class="text-xs text-slate-400">Spazio di Classe • Tabellone, Elenco Studenti e Registro</p>
+              </div>
+            </div>
+            <button id="btn-back-hub" onclick="window.openView('view-hub-classi')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300">
+              🔄 Cambia Classe
+            </button>
           </div>
-        </div>
-        <div class="glass-card p-6 flex flex-col">
-          <span class="text-xs font-black text-amber-400 uppercase tracking-widest mb-2">Esami Superati</span>
-          <div id="kpi-esami" class="text-4xl font-black text-white leading-none">0 / 0</div>
-        </div>
-      </div>
 
-      <div class="glass rounded-3xl overflow-hidden shadow-2xl">
-        <div class="px-8 py-6 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
-          <h2 class="text-lg font-bold text-white">Esami e Valutazioni Individuali</h2>
-          <div class="text-[10px] bg-indigo-500/10 text-indigo-400 px-3 py-1 rounded-full font-black uppercase">Scala 0-10L</div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left">
-            <thead>
-              <tr class="bg-black/20 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em]">
-                <th class="px-8 py-4">Materia / Corso</th>
-                <th class="px-8 py-4">Sessioni &amp; Voti</th>
-                <th class="px-8 py-4 text-center">Media</th>
-                <th class="px-8 py-4 text-center">CFU</th>
-                <th class="px-8 py-4 text-right">Esito</th>
-              </tr>
-            </thead>
-            <tbody id="libretto-tbody" class="divide-y divide-white/5"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+          <!-- Sotto-tab dello Spazio Classe -->
+          <div class="flex flex-wrap gap-2">
+            <button data-classtab="tabellone" class="class-subtab px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">📊 Tabellone Valutazioni</button>
+            <button data-classtab="elenco" class="class-subtab px-4 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white font-bold text-xs">👥 Elenco Studenti</button>
+            <button data-classtab="diario" class="class-subtab px-4 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white font-bold text-xs">📅 Diario Lezioni</button>
+          </div>
 
-    <!-- VISTA STUDENTE 2: PROVVEDIMENTI & NOTE -->
-    <section id="tab-note" class="tab-content hidden space-y-6">
-      <div class="glass-card p-8 space-y-4">
-        <h2 class="text-xl font-black text-white">Provvedimenti Disciplinari &amp; Convocazioni</h2>
-        <div id="note-list" class="space-y-3"></div>
-      </div>
-    </section>
+          <!-- Sub 3A: Tabellone Voti & Medie -->
+          <div id="classtab-tabellone" class="class-subcontent glass rounded-3xl overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 border-b border-white/5 font-bold text-sm text-white">Tabellone Medie e Valutazioni di Classe</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead id="tabellone-thead" class="bg-black/30 text-slate-400 uppercase font-black"></thead>
+                <tbody id="tabellone-tbody" class="divide-y divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
 
-      <!-- =========================================================
-       MODALE INTERATTIVO STAFF (REGISTRA ESAME O PROVVEDIMENTO)
-  ========================================================== -->
+          <!-- Sub 3B: Elenco Studenti (clicchi -> Profilo Studente) -->
+          <div id="classtab-elenco" class="class-subcontent hidden glass rounded-3xl p-6 space-y-4">
+            <div class="text-sm font-bold text-white">Clicca su uno studente per aprire il suo Profilo, i Provvedimenti e il Documento di Fine Semestre</div>
+            <div id="studenti-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- Sub 3C: Diario Lezioni -->
+          <div id="classtab-diario" class="class-subcontent hidden glass-card p-6 space-y-6">
+            <div class="flex justify-between items-center">
+              <h3 class="text-lg font-black text-white">Registro Lezioni</h3>
+              <input type="date" id="agenda-date" class="bg-slate-900 border border-white/10 rounded-xl px-4 py-2 text-white text-xs font-bold" />
+            </div>
+            <form id="form-firma-college" class="hidden grid grid-cols-1 md:grid-cols-4 gap-3 pb-6 border-b border-white/5">
+              <select id="firma-fascia" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                <option value="09:00 - 11:00">Blocco A (09-11)</option>
+                <option value="11:00 - 13:00">Blocco B (11-13)</option>
+                <option value="14:00 - 16:00">Blocco C (14-16)</option>
+                <option value="16:00 - 18:00">Blocco D (16-18)</option>
+              </select>
+              <select id="firma-materia" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-bold"></select>
+              <input type="text" id="firma-argomento" placeholder="Argomento lezione..." required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+              <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl px-4 py-2 text-xs uppercase">Firma</button>
+            </form>
+            <div id="agenda-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             4. PROFILO STUDENTE (Valutazioni + Provvedimenti + Pagella Fine Semestre)
+        ====================================================== -->
+
+        <section id="view-profilo-studente" class="view-screen hidden space-y-6">
+          <div class="glass-card p-6 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <img id="prof-stud-avatar" src="" alt="Avatar" class="w-16 h-16 rounded-2xl object-cover bg-slate-800 ring-2 ring-indigo-500/30" />
+              <div>
+                <h2 id="prof-stud-name" class="text-2xl font-black text-white">-</h2>
+                <div id="prof-stud-class" class="text-xs text-indigo-400 font-bold uppercase">Sezione -</div>
+              </div>
+            </div>
+            <button id="btn-back-to-class" onclick="window.openView('view-spazio-classe')" class="hidden px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300">
+              ⬅ Torna all'Elenco Studenti
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button data-studtab="valutazioni" class="stud-subtab px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">
+              📘 Valutazioni &amp; Libretto
+            </button>
+            <button data-studtab="provvedimenti" class="stud-subtab px-4 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white font-bold text-xs">
+              ⚠️ Provvedimenti (<span id="count-note-badge">0</span>)
+            </button>
+            <button data-studtab="pagella" class="stud-subtab px-4 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white font-bold text-xs">
+              🎓 Documento Fine Semestre
+            </button>
+          </div>
+
+          <!-- Sub 4A: Valutazioni & Libretto -->
+          <div id="studtab-valutazioni" class="stud-subcontent space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="glass-card p-6">
+                <span class="text-xs font-black text-indigo-400 uppercase tracking-widest">Media Generale</span>
+                <div id="kpi-media" class="text-4xl font-black text-white mt-2">-</div>
+              </div>
+              <div class="glass-card p-6">
+                <span class="text-xs font-black text-emerald-400 uppercase tracking-widest">Crediti (CFU)</span>
+                <div id="kpi-cfu" class="text-4xl font-black text-emerald-400 mt-2">0</div>
+              </div>
+              <div class="glass-card p-6">
+                <span class="text-xs font-black text-amber-400 uppercase tracking-widest">Esami Superati</span>
+                <div id="kpi-esami" class="text-4xl font-black text-white mt-2">0 / 0</div>
+              </div>
+            </div>
+
+            <div class="glass rounded-3xl overflow-hidden shadow-2xl">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                  <thead>
+                    <tr class="bg-black/20 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                      <th class="px-8 py-4">Materia / Corso</th>
+                      <th class="px-8 py-4">Sessioni &amp; Voti</th>
+                      <th class="px-8 py-4 text-center">Media</th>
+                      <th class="px-8 py-4 text-center">CFU</th>
+                      <th class="px-8 py-4 text-right">Esito</th>
+                    </tr>
+                  </thead>
+                  <tbody id="libretto-tbody" class="divide-y divide-white/5"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub 4B: Provvedimenti & Note -->
+          <div id="studtab-provvedimenti" class="stud-subcontent hidden glass-card p-6 space-y-4">
+            <h3 class="text-lg font-black text-white">Fascicolo Provvedimenti &amp; Note</h3>
+            <div id="note-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Sub 4C: Documento Fine Semestre -->
+          <div id="studtab-pagella" class="stud-subcontent hidden glass rounded-3xl p-8 space-y-6 border border-indigo-500/20">
+            <div class="flex flex-wrap justify-between items-center border-b border-white/10 pb-4 gap-4">
+              <div>
+                <div class="text-xs font-black text-indigo-400 uppercase tracking-widest">Fazbear College • Documento Ufficiale</div>
+                <h3 class="text-2xl font-black text-white mt-1">Documento di Valutazione di Fine Semestre</h3>
+              </div>
+              <div class="text-right text-xs text-slate-400">
+                <div>Rettore: <span class="text-white font-bold">Golden Freddy</span></div>
+                <div>Segretario: <span class="text-white font-bold">Glitchtrap</span></div>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-black/30 text-slate-400 text-xs uppercase font-black">
+                  <tr>
+                    <th class="px-6 py-3">Insegnamento</th>
+                    <th class="px-6 py-3 text-center">Voto Finale</th>
+                    <th class="px-6 py-3 text-center">CFU</th>
+                    <th class="px-6 py-3 text-right">Esito Scrutinio</th>
+                  </tr>
+                </thead>
+                <tbody id="pagella-tbody" class="divide-y divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+         <!-- MODALE INTERATTIVO STAFF (REGISTRA ESAME O PROVVEDIMENTO) -->
   <div id="modal-staff" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="glass max-w-2xl w-full rounded-3xl p-6 md:p-8 space-y-6 border border-white/10 shadow-2xl">
       <div class="flex justify-between items-center border-b border-white/10 pb-4">
@@ -301,8 +341,24 @@
     </div>
   </div>
 
+        <!-- =====================================================
+             5. BACHECA CAMPUS
+        ====================================================== -->
+        <section id="view-bacheca" class="view-screen hidden space-y-6">
+          <div class="max-w-3xl mx-auto space-y-6">
+            <h2 class="text-2xl font-black text-white text-center">Bacheca Annunci Campus</h2>
+            <form id="form-bacheca" class="hidden flex gap-3">
+              <input type="text" id="bacheca-testo" placeholder="Nuovo annuncio..." required class="flex-1 bg-slate-900 border border-white/10 rounded-2xl px-6 py-3 text-white text-sm" />
+              <button type="submit" class="bg-indigo-600 px-8 py-3 rounded-2xl text-white font-bold text-sm">Pubblica</button>
+            </form>
+            <div id="bacheca-list" class="space-y-4"></div>
+          </div>
+        </section>
 
-  </main>
+      </main>
+    </div>
+  </div>
+
 
   <!-- FIREBASE & LOGIC -->
   <script type="module">
@@ -388,7 +444,9 @@ document.getElementById("btn-discord-login").onclick = () => {
       const hash = new URLSearchParams(window.location.hash.substring(1));
       const accessToken = hash.get("access_token");
       // MODALITÀ TEST LOCALE (ricordati di togliere l'ID fisso prima di metterlo online)
-let discordId = localStorage.getItem("fazbear_college_discord_id") || "";
+const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHost ? "477766915096313867" : null);
+
 
       if (accessToken) {
         window.history.replaceState({}, document.title, window.location.pathname);
@@ -424,116 +482,85 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || "";
 
     let selectedClasse = "";
 
+    window.openView = (viewId) => {
+      document.querySelectorAll(".view-screen").forEach(v => v.classList.add("hidden"));
+      document.getElementById(viewId)?.classList.remove("hidden");
+    };
+
     function initApp() {
-      // Popola Materie
       const materieHtml = LISTA_MATERIE.map(m => `<option value="${m.id}">${m.emoji} ${m.nome}</option>`).join("");
-      document.getElementById("firma-materia").innerHTML = materieHtml;
-      document.getElementById("voto-materia").innerHTML = materieHtml;
+      if (document.getElementById("firma-materia")) document.getElementById("firma-materia").innerHTML = materieHtml;
+      if (document.getElementById("voto-materia")) document.getElementById("voto-materia").innerHTML = materieHtml;
 
       const staff = isStaff(currentUser.role);
-      const selClasse = document.getElementById("select-classe");
-      const classiTrovate = new Set();
-
-      // Scansiona tutti i documenti di assignments per estrarre le classi reali tramite ID
-      Object.entries(allUsers).forEach(([docId, data]) => {
-        const isStud = (data.role || "").toLowerCase().includes("student");
-        const cls = (data.classe || "").trim().toUpperCase();
-        if (isStud && cls && cls !== "NESSUNA") {
-          classiTrovate.add(cls);
-        }
-      });
-
-      const listaClassi = Array.from(classiTrovate).sort();
-      selClasse.innerHTML = listaClassi.map(c => `<option value="${c}">Sezione ${c}</option>`).join("");
+      const sidebarMenu = document.getElementById("sidebar-menu");
 
       if (staff) {
-        document.getElementById("select-studente").classList.remove("hidden");
         document.getElementById("btn-open-staff-modal")?.classList.remove("hidden");
-        document.getElementById("form-firma-college").classList.remove("hidden");
-        document.getElementById("form-bacheca").classList.remove("hidden");
+        document.getElementById("btn-back-to-class")?.classList.remove("hidden");
+        document.getElementById("form-firma-college")?.classList.remove("hidden");
+        document.getElementById("form-bacheca")?.classList.remove("hidden");
 
-        selectedClasse = listaClassi[0] || "A";
-        selClasse.value = selectedClasse;
+        sidebarMenu.innerHTML = `
+          <button onclick="window.openView('view-home')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🏠 Home Staff</button>
+          <button onclick="window.openView('view-hub-classi')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🏫 Hub Classi</button>
+          <button onclick="window.openView('view-bacheca')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📢 Bacheca Campus</button>
+        `;
 
-        // Nel pannello di registrazione rapida staff mostra tutti gli studenti con la loro sezione
         const allStuds = Object.entries(allUsers)
           .filter(([id, u]) => (u.role || "").toLowerCase().includes("student"))
           .map(([id, u]) => ({ id, ...u }))
           .sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
-        document.getElementById("voto-studente").innerHTML = allStuds
-          .map(s => `<option value="${s.id}">${s.name || s.id} (Sez. ${(s.classe || '-').toUpperCase()})</option>`)
-          .join("");
+        const studOpts = allStuds.map(s => `<option value="${s.id}">${s.name || s.id} (Sez. ${(s.classe || '-').toUpperCase()})</option>`).join("");
+        if (document.getElementById("voto-studente")) document.getElementById("voto-studente").innerHTML = studOpts;
+        if (document.getElementById("nota-studente")) document.getElementById("nota-studente").innerHTML = studOpts;
 
-        document.getElementById("select-studente").onchange = (e) => {
-          selectedStudentId = e.target.value;
-          listenLibretto(selectedStudentId);
-        };
+        buildHubClassi();
+        window.openView("view-home");
       } else {
-        selectedClasse = (currentUser.classe || listaClassi[0] || "A").toUpperCase();
-        selClasse.value = selectedClasse;
-        selClasse.disabled = true;
+        selectedClasse = (currentUser.classe || "A").toUpperCase();
         selectedStudentId = currentUser.id;
+        document.getElementById("btn-back-hub")?.classList.add("hidden");
+
+        sidebarMenu.innerHTML = `
+          <button onclick="window.openStudentProfile('${currentUser.id}'); window.switchStudTab('valutazioni');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📘 Il Mio Libretto</button>
+          <button onclick="window.openStudentProfile('${currentUser.id}'); window.switchStudTab('pagella');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🎓 Fine Semestre</button>
+          <button onclick="window.openStudentProfile('${currentUser.id}'); window.switchStudTab('provvedimenti');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">⚠️ Provvedimenti</button>
+          <button onclick="window.openClassSpace('${selectedClasse}'); window.switchClassTab('diario');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📅 Diario Sezione ${selectedClasse}</button>
+          <button onclick="window.openView('view-bacheca')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📢 Bacheca Campus</button>
+        `;
+
+        window.openStudentProfile(currentUser.id);
       }
 
-      selClasse.onchange = (e) => {
-        selectedClasse = e.target.value;
-        aggiornaVistaClasse();
+      document.getElementById("select-semestre").onchange = () => {
+        if (selectedStudentId) listenLibretto(selectedStudentId);
       };
-
-      document.getElementById("select-semestre").onchange = () => listenLibretto(selectedStudentId);
-
-      aggiornaVistaClasse();
       listenBacheca();
     }
 
-    function aggiornaVistaClasse() {
-      const badge = document.getElementById("badge-classe-attiva");
-      if (badge) badge.textContent = `Sezione ${selectedClasse}`;
+    function buildHubClassi() {
+      const classiSet = new Set();
+      Object.values(allUsers).forEach(u => {
+        const isStud = (u.role || "").toLowerCase().includes("student");
+        const cls = (u.classe || "").trim().toUpperCase();
+        if (isStud && cls && cls !== "NESSUNA") classiSet.add(cls);
+      });
 
-      // Filtra i compagni della sezione selezionata usando esclusivamente l'ID del documento
-      const studentiSezione = Object.entries(allUsers)
-        .filter(([docId, data]) => {
-          const isStud = (data.role || "").toLowerCase().includes("student");
-          return isStud && (data.classe || "").trim().toUpperCase() === selectedClasse;
-        })
-        .map(([docId, data]) => ({ id: docId, ...data }))
-        .sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
-
-      const selStudente = document.getElementById("select-studente");
-      if (selStudente && isStaff(currentUser.role)) {
-        selStudente.innerHTML = studentiSezione.map(s => `<option value="${s.id}">${s.name || s.id}</option>`).join("");
-        selectedStudentId = studentiSezione[0]?.id || null;
-        if (selectedStudentId) selStudente.value = selectedStudentId;
-      }
-
-      // Aggiorna le card nel Tabellone Sezione
-      const grid = document.getElementById("tabellone-grid");
-      if (grid) {
-        grid.innerHTML = studentiSezione.map(s => {
-          const avatarUrl = s.avatar_npc || s.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.name || s.id)}&background=4f46e5&color=fff`;
-          return `
-            <div class="glass-card p-4 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover bg-slate-800" />
-                <div class="min-w-0">
-                  <div class="font-bold text-sm text-white truncate">${s.name || s.id}</div>
-                  <div class="text-[11px] text-indigo-400 font-semibold">Sezione ${selectedClasse}</div>
-                </div>
-              </div>
-              ${isStaff(currentUser.role) ? `
-                <button onclick="document.getElementById('select-studente').value='${s.id}'; document.getElementById('select-studente').dispatchEvent(new Event('change')); document.querySelector('[data-tab=libretto]').click();"
-                  class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white text-xs font-bold transition-all">
-                  Libretto
-                </button>
-              ` : ""}
+      document.getElementById("hub-classi-grid").innerHTML = Array.from(classiSet).sort().map(cls => {
+        const count = Object.values(allUsers).filter(u => (u.role || "").toLowerCase().includes("student") && (u.classe || "").toUpperCase() === cls).length;
+        return `
+          <button onclick="window.openClassSpace('${cls}')" class="glass-card p-6 text-left hover:border-indigo-500/50 transition-all group">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-2xl font-black text-indigo-400">Sezione ${cls}</span>
+              <span class="text-xs bg-indigo-500/10 text-indigo-300 px-3 py-1 rounded-full font-bold">${count} Studenti</span>
             </div>
-          `;
-        }).join("") || `<p class="text-sm text-slate-400 col-span-full">Nessuno studente trovato per questa sezione.</p>`;
-      }
-
-      listenLibretto(selectedStudentId);
-      listenAgenda();
+            <p class="text-xs text-slate-400 group-hover:text-slate-200">Apri Tabellone, Elenco Studenti e Diario →</p>
+          </button>
+        `;
+      }).join("");
     }
+
 
     function listenLibretto(studentId) {
       if (!studentId) return;
@@ -590,7 +617,29 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || "";
       document.getElementById("kpi-media").textContent = countMedie ? (sumMedie / countMedie).toFixed(2) : "-";
       document.getElementById("kpi-cfu").textContent = totalCfu;
       document.getElementById("kpi-esami").textContent = `${passed} / ${countMedie}`;
-    }
+
+      // Documento di Fine Semestre (dentro renderLibretto!)
+      const pagellaBody = document.getElementById("pagella-tbody");
+      if (pagellaBody) {
+        pagellaBody.innerHTML = LISTA_MATERIE.map(m => {
+          const items = votiList.filter(v => (v.materia || "").toLowerCase() === m.id);
+          const vals = items.map(v => parseVoto(v.voto)).filter(n => n !== null);
+          const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+          const cfu = items.reduce((acc, v) => acc + (parseVoto(v.voto) >= 6 ? (Number(v.cfu) || 6) : 0), 0);
+          const votoFinale = avg !== null ? Math.round(avg) : "-";
+          const esito = avg === null ? "Non Scrutinato" : (Math.round(avg) >= 6 ? "Approvato" : "Non Approvato");
+          const color = avg === null ? "text-slate-500" : (Math.round(avg) >= 6 ? "text-emerald-400 font-bold" : "text-rose-400 font-bold");
+          return `
+            <tr>
+              <td class="px-6 py-3.5 font-bold text-white">${m.emoji} ${m.nome}</td>
+              <td class="px-6 py-3.5 text-center font-black text-indigo-300">${votoFinale}</td>
+              <td class="px-6 py-3.5 text-center text-slate-300">${cfu}</td>
+              <td class="px-6 py-3.5 text-right ${color}">${esito}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    } // <-- Questa è la chiusura di renderLibretto(votiList)
 
     // FORM REGISTRAZIONE VOTO
     document.getElementById("form-voto-college").onsubmit = async (e) => {
@@ -674,20 +723,74 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || "";
     };
 
 
-    // TAB SYSTEM
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tab-btn").forEach(b => {
-          b.classList.remove("bg-indigo-600", "text-white");
-          b.classList.add("text-slate-400");
-        });
-        btn.classList.add("bg-indigo-600", "text-white");
-        btn.classList.remove("text-slate-400");
-        
-        document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
-      };
-    });
+    window.openClassSpace = (cls) => {
+      selectedClasse = cls;
+      document.getElementById("classe-header-title").textContent = `Sezione ${cls}`;
+
+      const studentiSezione = Object.entries(allUsers)
+        .filter(([docId, u]) => (u.role || "").toLowerCase().includes("student") && (u.classe || "").trim().toUpperCase() === cls)
+        .map(([docId, u]) => ({ id: docId, ...u }))
+        .sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
+
+      document.getElementById("studenti-grid").innerHTML = studentiSezione.map(s => {
+        const av = s.avatar_npc || s.avatar || `https://ui-avatars.com{encodeURIComponent(s.name || s.id)}&background=4f46e5&color=fff`;
+        return `
+          <button onclick="window.openStudentProfile('${s.id}')" class="glass-card p-4 flex items-center gap-3 text-left hover:border-indigo-500/50 transition-all group">
+            <img src="${av}" class="w-11 h-11 rounded-xl object-cover bg-slate-800" />
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-white truncate group-hover:text-indigo-400">${s.name || s.id}</div>
+              <div class="text-[11px] text-slate-400">Apri Profilo e Valutazioni →</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      if (typeof renderTabelloneClasse === "function") renderTabelloneClasse(studentiSezione);
+      listenAgenda();
+      window.openView("view-spazio-classe");
+    };
+
+    window.openStudentProfile = (studId) => {
+      selectedStudentId = studId;
+      const s = allUsers[studId];
+      if (!s) return;
+
+      document.getElementById("prof-stud-name").textContent = s.name || s.id;
+      document.getElementById("prof-stud-class").textContent = `Sezione ${(s.classe || selectedClasse).toUpperCase()}`;
+      document.getElementById("prof-stud-avatar").src = s.avatar_npc || s.avatar || `https://ui-avatars.com{encodeURIComponent(s.name || s.id)}&background=4f46e5&color=fff`;
+
+      if (document.getElementById("voto-studente")) document.getElementById("voto-studente").value = studId;
+      if (document.getElementById("nota-studente")) document.getElementById("nota-studente").value = studId;
+
+      listenLibretto(studId);
+      if (typeof listenNote === "function") listenNote(studId);
+      window.openView("view-profilo-studente");
+    };
+
+    window.switchClassTab = (tabName) => {
+      document.querySelectorAll(".class-subtab").forEach(b => {
+        b.classList.toggle("bg-indigo-600", b.dataset.classtab === tabName);
+        b.classList.toggle("text-white", b.dataset.classtab === tabName);
+        b.classList.toggle("bg-white/5", b.dataset.classtab !== tabName);
+        b.classList.toggle("text-slate-400", b.dataset.classtab !== tabName);
+      });
+      document.querySelectorAll(".class-subcontent").forEach(c => c.classList.add("hidden"));
+      document.getElementById(`classtab-${tabName}`)?.classList.remove("hidden");
+    };
+    document.querySelectorAll(".class-subtab").forEach(b => b.onclick = () => window.switchClassTab(b.dataset.classtab));
+
+    window.switchStudTab = (tabName) => {
+      document.querySelectorAll(".stud-subtab").forEach(b => {
+        b.classList.toggle("bg-indigo-600", b.dataset.studtab === tabName);
+        b.classList.toggle("text-white", b.dataset.studtab === tabName);
+        b.classList.toggle("bg-white/5", b.dataset.studtab !== tabName);
+        b.classList.toggle("text-slate-400", b.dataset.studtab !== tabName);
+      });
+      document.querySelectorAll(".stud-subcontent").forEach(c => c.classList.add("hidden"));
+      document.getElementById(`studtab-${tabName}`)?.classList.remove("hidden");
+    };
+    document.querySelectorAll(".stud-subtab").forEach(b => b.onclick = () => window.switchStudTab(b.dataset.studtab));
+
 
 function initClassiDinamiche() {
   const selClasse = document.getElementById("select-classe");
@@ -738,7 +841,8 @@ function initClassiDinamiche() {
     }
 
     // Submit Provvedimenti
-    document.getElementById("form-nota-college").onsubmit = async (e) => {
+    const formNota = document.getElementById("form-nota-college");
+    if (formNota) formNota.onsubmit = async (e) => {
       e.preventDefault();
       const sid = document.getElementById("nota-studente").value;
       const nota = {
@@ -812,8 +916,7 @@ function initClassiDinamiche() {
 
       tbody.innerHTML = rows.join("");
     }
-
-
+    
   </script>
 </body>
 </html>
