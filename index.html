@@ -76,21 +76,10 @@
 
     <!-- CONTENITORE DESTRO -->
     <div class="flex-1 flex flex-col min-w-0">
-      <!-- Topbar minimale con filtro Semestre -->
+      <!-- Topbar minimale -->
       <header class="glass sticky top-0 z-30 border-b border-white/5 px-6 py-3.5 flex items-center justify-between gap-4">
         <div id="breadcrumb-title" class="text-sm font-black uppercase tracking-wider text-white">Portale Accademico</div>
-
-        <div class="flex items-center gap-3">
-          <select id="select-semestre" class="bg-slate-900 border border-white/10 rounded-xl text-xs font-bold text-slate-200 px-3 py-2 cursor-pointer">
-            <option value="ALL">Intero Anno</option>
-            <option value="1° Semestre">1° Semestre</option>
-            <option value="2° Semestre">2° Semestre</option>
-          </select>
-
-          <button id="btn-open-staff-modal" class="hidden px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition-all cursor-pointer">
-            ⚡ Registra Esame / Nota
-          </button>
-        </div>
+        <div class="flex items-center gap-3"></div>
       </header>
 
         <main class="flex-1 max-w-7xl w-full mx-auto p-6 md:p-8 space-y-8">
@@ -261,7 +250,7 @@
 
               <button onclick="window.openStudSub('pagella')" class="glass-card p-7 flex flex-col items-center justify-center text-center hover:border-emerald-500/50 transition-all group">
                 <div class="text-3xl mb-2">🎓</div>
-                <div class="text-xs font-black uppercase tracking-widest text-white group-hover:text-emerald-400">Fine Semestre</div>
+                <div class="text-xs font-black uppercase tracking-widest text-white group-hover:text-emerald-400">Esiti Semestre</div>
               </button>
             </div>
 
@@ -284,6 +273,18 @@
             <button onclick="window.openStudSub('panoramica')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300">
               ⬅ Torna al Profilo
             </button>
+            <form id="form-voto-college" class="hidden glass-card p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+              <div class="lg:col-span-6 text-xs font-black uppercase text-emerald-400 tracking-wider">Registra Voto / Esame</div>
+              <select id="voto-studente" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"></select>
+              <select id="voto-materia" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"></select>
+              <input type="text" id="voto-valore" placeholder="Voto (es. 8, 10L)" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+              <input type="number" id="voto-cfu" value="6" min="1" max="18" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+              <input type="date" id="voto-data" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+              <input type="text" id="voto-argomento" placeholder="Argomento..." required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white sm:col-span-2 lg:col-span-5" />
+              <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 rounded-xl text-xs uppercase tracking-widest">
+                ✅ Salva
+              </button>
+            </form>
             <div class="glass rounded-3xl overflow-hidden shadow-2xl">
               <div class="px-8 py-5 border-b border-white/5 font-bold text-sm text-white">Libretto Completo per Insegnamento</div>
               <div class="overflow-x-auto">
@@ -291,7 +292,8 @@
                   <thead>
                     <tr class="bg-black/20 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em]">
                       <th class="px-8 py-4">Materia / Corso</th>
-                      <th class="px-8 py-4">Sessioni &amp; Voti</th>
+                      <th class="px-8 py-4 text-center">1° Semestre</th>
+                      <th class="px-8 py-4 text-center">2° Semestre</th>
                       <th class="px-8 py-4 text-center">Media</th>
                       <th class="px-8 py-4 text-center">CFU</th>
                       <th class="px-8 py-4 text-right">Esito</th>
@@ -308,13 +310,27 @@
             <button onclick="window.openStudSub('panoramica')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300">
               ⬅ Torna al Profilo
             </button>
+            <form id="form-nota-college" class="hidden glass-card p-5 space-y-3">
+              <div class="text-xs font-black uppercase text-rose-400 tracking-wider">Registra Provvedimento / Nota Disciplinare</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <select id="nota-studente" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"></select>
+                <select id="nota-tipo" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                  <option value="Nota Disciplinare">Nota Disciplinare</option>
+                  <option value="Convocazione Rettorato">Convocazione dal Rettore</option>
+                </select>
+              </div>
+              <input type="text" id="nota-testo" placeholder="Motivazione del provvedimento..." required class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+              <button type="submit" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-black py-2.5 rounded-xl text-xs uppercase tracking-widest">
+                🚨 Registra Provvedimento
+              </button>
+            </form>
             <div class="glass-card p-6 space-y-4">
               <h3 class="text-lg font-black text-white">⚠️ Fascicolo Provvedimenti &amp; Note</h3>
               <div id="note-list" class="space-y-3"></div>
             </div>
           </div>
 
-          <!-- SCHERMATA DEDICATA: DOCUMENTO FINE SEMESTRE -->
+          <!-- SCHERMATA DEDICATA: ESITI SEMESTRE -->
           <div id="studtab-pagella" class="stud-subcontent hidden space-y-4">
             <button onclick="window.openStudSub('panoramica')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300">
               ⬅ Torna al Profilo
@@ -323,12 +339,12 @@
               <div class="flex flex-wrap justify-between items-center border-b border-white/10 pb-4 gap-4">
                 <div>
                   <div class="text-xs font-black text-indigo-400 uppercase tracking-widest">Fazbear College • Documento Ufficiale</div>
-                  <h3 class="text-2xl font-black text-white mt-1">Documento di Valutazione di Fine Semestre</h3>
+                  <h3 class="text-2xl font-black text-white mt-1">Esiti Semestre</h3>
                 </div>
-                <div class="text-right text-xs text-slate-400">
-                  <div>Rettore: <span class="text-white font-bold">Golden Freddy</span></div>
-                  <div>Segretario: <span class="text-white font-bold">Glitchtrap</span></div>
-                </div>
+                <select id="esiti-semestre" class="bg-slate-900 border border-white/10 rounded-xl px-4 py-2 text-sm font-bold text-white">
+                  <option value="1° Semestre">1° Semestre</option>
+                  <option value="2° Semestre">2° Semestre</option>
+                </select>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
@@ -348,51 +364,6 @@
         </section>
 
 
-
-         <!-- MODALE INTERATTIVO STAFF (REGISTRA ESAME O PROVVEDIMENTO) -->
-  <div id="modal-staff" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="glass max-w-2xl w-full rounded-3xl p-6 md:p-8 space-y-6 border border-white/10 shadow-2xl">
-      <div class="flex justify-between items-center border-b border-white/10 pb-4">
-        <h3 class="text-lg font-black text-amber-400">⚡ Pannello Registrazione Rapida</h3>
-        <button id="btn-close-staff-modal" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
-      </div>
-
-      <form id="form-voto-college" class="space-y-4">
-        <div class="text-xs font-black uppercase text-emerald-400 tracking-wider">1. Registra Voto / Esame</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <select id="voto-studente" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"></select>
-          <select id="voto-materia" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"></select>
-        </div>
-        <div class="grid grid-cols-3 gap-3">
-          <input type="text" id="voto-valore" placeholder="Voto (es. 8, 10L)" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
-          <input type="number" id="voto-cfu" value="6" min="1" max="18" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
-          <select id="voto-semestre" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
-            <option value="1° Semestre">1° Semestre</option>
-            <option value="2° Semestre">2° Semestre</option>
-          </select>
-        </div>
-        <input type="text" id="voto-argomento" placeholder="Argomento dell'esame o prova..." required class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 rounded-xl text-xs uppercase tracking-widest">
-          ✅ Salva Valutazione
-        </button>
-      </form>
-
-      <form id="form-nota-college" class="space-y-3 pt-4 border-t border-white/10">
-        <div class="text-xs font-black uppercase text-rose-400 tracking-wider">2. Registra Provvedimento / Nota</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <select id="nota-studente" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"></select>
-          <select id="nota-tipo" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
-            <option value="Nota Disciplinare">Nota Disciplinare</option>
-            <option value="Convocazione Rettorato">Convocazione dal Rettore</option>
-          </select>
-        </div>
-        <input type="text" id="nota-testo" placeholder="Motivazione del provvedimento..." required class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
-        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-black py-2.5 rounded-xl text-xs uppercase tracking-widest">
-          🚨 Registra Provvedimento
-        </button>
-      </form>
-    </div>
-  </div>
 
         <!-- =====================================================
              5. BACHECA CAMPUS
@@ -474,6 +445,25 @@ const LISTA_MATERIE = [
       if (s.includes("+")) num += 0.25;
       if (s.includes("-")) num -= 0.25;
       return num;
+    }
+
+    function getSemestreFromData(dateValue) {
+      if (!dateValue) return "1° Semestre";
+      const value = String(dateValue).trim();
+      let month = null;
+      const isoMatch = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (isoMatch) month = Number(isoMatch[2]);
+      const itaMatch = value.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+      if (!isoMatch && itaMatch) month = Number(itaMatch[2]);
+      if (!month) return "1° Semestre";
+      return (month >= 9 || month === 1) ? "1° Semestre" : "2° Semestre";
+    }
+
+    function formatVotoData(isoDate) {
+      if (!isoDate) return "";
+      const parts = String(isoDate).split("-");
+      if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      return isoDate;
     }
 
     function isStaff(role) {
@@ -623,10 +613,11 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
       const sidebarMenu = document.getElementById("sidebar-menu");
 
       if (staff) {
-        document.getElementById("btn-open-staff-modal")?.classList.remove("hidden");
         document.getElementById("btn-back-to-class")?.classList.remove("hidden");
         document.getElementById("form-firma-college")?.classList.remove("hidden");
         document.getElementById("form-bacheca")?.classList.remove("hidden");
+        document.getElementById("form-voto-college")?.classList.remove("hidden");
+        document.getElementById("form-nota-college")?.classList.remove("hidden");
 
         sidebarMenu.innerHTML = `
           <button onclick="window.openView('view-home')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🏠 Home Staff</button>
@@ -651,7 +642,7 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
 
         sidebarMenu.innerHTML = `
           <button onclick="window.openStudentProfile('${currentUser.id}'); window.switchStudTab('valutazioni');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📘 Il Mio Libretto</button>
-          <button onclick="window.openStudentProfile('${currentUser.id}'); window.switchStudTab('pagella');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🎓 Fine Semestre</button>
+          <button onclick="window.openStudentProfile('${currentUser.id}'); window.switchStudTab('pagella');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🎓 Esiti Semestre</button>
           <button onclick="window.openStudentProfile('${currentUser.id}'); window.switchStudTab('provvedimenti');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">⚠️ Provvedimenti</button>
           <button onclick="window.openClassSpace('${selectedClasse}'); window.switchClassTab('diario');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📅 Diario Sezione ${selectedClasse}</button>
           <button onclick="window.openView('view-bacheca')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📢 Bacheca Campus</button>
@@ -660,10 +651,9 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
         window.openStudentProfile(currentUser.id);
       }
 
-      document.getElementById("select-semestre").onchange = () => {
-        if (selectedStudentId) listenLibretto(selectedStudentId);
-      };
       listenBacheca();
+      const votoDataInput = document.getElementById("voto-data");
+      if (votoDataInput && !votoDataInput.value) votoDataInput.value = new Date().toISOString().split("T")[0];
     }
 
     function buildHubClassi() {
@@ -695,9 +685,7 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
       const ref = doc(db, `${COLLEGE_ROOT}/records/${studentId}/libretto/esami`);
       unsubVoti = onSnapshot(ref, (snap) => {
         const data = snap.exists() ? snap.data().esami || [] : [];
-        const filter = document.getElementById("select-semestre").value;
-        const filtered = filter === "ALL" ? data : data.filter(v => v.semestre === filter);
-        renderLibretto(filtered);
+        renderLibretto(data);
       });
     }
 
@@ -717,14 +705,17 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
         }
         totalCfu += cfu;
 
-        const badges = items.map(v => {
-          const isLode = String(v.voto).toUpperCase() === "10L";
-          const color = isLode ? "badge-lode" : (parseVoto(v.voto) >= 6 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" : "bg-rose-500/10 text-rose-400 border border-rose-500/20");
-          const examControls = isStaff(currentUser.role) ? `
-            <button onclick="window.editExam('${selectedStudentId}','${v.id || ''}','${encodeURIComponent(v.materia || '')}','${encodeURIComponent(v.voto || '')}','${encodeURIComponent(v.cfu || 6)}','${encodeURIComponent(v.semestre || '')}','${encodeURIComponent(v.argomento || '')}')" class="ml-1 text-[9px] text-indigo-300 hover:text-indigo-100">Modifica</button>
-            <button onclick="window.deleteExam('${selectedStudentId}','${v.id || ''}','${encodeURIComponent(v.materia || '')}','${encodeURIComponent(v.voto || '')}','${encodeURIComponent(v.argomento || '')}','${encodeURIComponent(v.semestre || '')}')" class="ml-1 text-[9px] text-rose-300 hover:text-rose-100">Elimina</button>` : "";
-          return `<span title="${v.argomento || ''}" class="inline-block px-3 py-1 rounded-lg text-xs font-bold mr-2 mb-2 ${color}">${v.voto}${examControls}</span>`;
-        }).join("") || `<span class="text-slate-600 text-xs">-</span>`;
+        const badgeBySemester = (semester) => {
+          const semesterItems = items.filter(v => getSemestreFromData(v.data) === semester);
+          return semesterItems.map(v => {
+            const isLode = String(v.voto).toUpperCase() === "10L";
+            const color = isLode ? "badge-lode" : (parseVoto(v.voto) >= 6 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" : "bg-rose-500/10 text-rose-400 border border-rose-500/20");
+            const examControls = isStaff(currentUser.role) ? `
+              <button onclick="window.editExam('${selectedStudentId}','${v.id || ''}','${encodeURIComponent(v.materia || '')}','${encodeURIComponent(v.voto || '')}','${encodeURIComponent(v.cfu || 6)}','${encodeURIComponent(v.semestre || '')}','${encodeURIComponent(v.argomento || '')}','${encodeURIComponent(v.data || '')}')" class="ml-1 text-[9px] text-indigo-300 hover:text-indigo-100">Modifica</button>
+              <button onclick="window.deleteExam('${selectedStudentId}','${v.id || ''}','${encodeURIComponent(v.materia || '')}','${encodeURIComponent(v.voto || '')}','${encodeURIComponent(v.argomento || '')}','${encodeURIComponent(v.semestre || '')}')" class="ml-1 text-[9px] text-rose-300 hover:text-rose-100">Elimina</button>` : "";
+            return `<span title="${v.argomento || ''} • ${v.data || ''}" class="inline-block px-3 py-1 rounded-lg text-xs font-bold mr-2 mb-2 ${color}">${v.voto}${examControls}</span>`;
+          }).join("") || `<span class="text-slate-600 text-xs">-</span>`;
+        };
 
         return `
           <tr class="hover:bg-white/[0.02] transition-colors">
@@ -734,7 +725,8 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
                 <span class="font-bold text-white">${m.nome}</span>
               </div>
             </td>
-            <td class="px-8 py-5">${badges}</td>
+            <td class="px-8 py-5 text-center">${badgeBySemester("1° Semestre")}</td>
+            <td class="px-8 py-5 text-center">${badgeBySemester("2° Semestre")}</td>
             <td class="px-8 py-5 text-center font-black text-indigo-300">${avg ? avg.toFixed(1) : "-"}</td>
             <td class="px-8 py-5 text-center font-bold text-slate-400">${cfu}</td>
             <td class="px-8 py-5 text-right">
@@ -755,7 +747,7 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
           const mat = LISTA_MATERIE.find(m => m.id === (v.materia || "").toLowerCase());
           const ok = parseVoto(v.voto) >= 6;
           const examControls = isStaff(currentUser.role) ? `
-            <button onclick="window.editExam('${selectedStudentId}','${v.id || ''}','${encodeURIComponent(v.materia || '')}','${encodeURIComponent(v.voto || '')}','${encodeURIComponent(v.cfu || 6)}','${encodeURIComponent(v.semestre || '')}','${encodeURIComponent(v.argomento || '')}')" class="text-[9px] text-indigo-300">Modifica</button>
+            <button onclick="window.editExam('${selectedStudentId}','${v.id || ''}','${encodeURIComponent(v.materia || '')}','${encodeURIComponent(v.voto || '')}','${encodeURIComponent(v.cfu || 6)}','${encodeURIComponent(v.semestre || '')}','${encodeURIComponent(v.argomento || '')}','${encodeURIComponent(v.data || '')}')" class="text-[9px] text-indigo-300">Modifica</button>
             <button onclick="window.deleteExam('${selectedStudentId}','${v.id || ''}','${encodeURIComponent(v.materia || '')}','${encodeURIComponent(v.voto || '')}','${encodeURIComponent(v.argomento || '')}','${encodeURIComponent(v.semestre || '')}')" class="text-[9px] text-rose-300">Elimina</button>` : "";
           return `
             <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.03] border border-white/5">
@@ -777,11 +769,24 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
       }
 
 
-      // Documento di Fine Semestre (dentro renderLibretto!)
+      // Esiti del semestre selezionato
       const pagellaBody = document.getElementById("pagella-tbody");
       if (pagellaBody) {
-        pagellaBody.innerHTML = LISTA_MATERIE.map(m => {
-          const items = votiList.filter(v => (v.materia || "").toLowerCase() === m.id);
+        const esitiSelect = document.getElementById("esiti-semestre");
+        if (esitiSelect) {
+          esitiSelect.onchange = () => renderEsitiSemestre(votiList);
+        }
+        renderEsitiSemestre(votiList);
+      }
+    } // <-- Questa è la chiusura di renderLibretto(votiList)
+
+    function renderEsitiSemestre(votiList) {
+      const pagellaBody = document.getElementById("pagella-tbody");
+      const esitiSelect = document.getElementById("esiti-semestre");
+      if (!pagellaBody || !esitiSelect) return;
+      const semester = esitiSelect.value;
+      pagellaBody.innerHTML = LISTA_MATERIE.map(m => {
+          const items = votiList.filter(v => (v.materia || "").toLowerCase() === m.id && getSemestreFromData(v.data) === semester);
           const vals = items.map(v => parseVoto(v.voto)).filter(n => n !== null);
           const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : null;
           const cfu = items.reduce((acc, v) => acc + (parseVoto(v.voto) >= 6 ? (Number(v.cfu) || 6) : 0), 0);
@@ -797,34 +802,36 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
             </tr>
           `;
         }).join("");
-      }
-    } // <-- Questa è la chiusura di renderLibretto(votiList)
+    }
 
     // FORM REGISTRAZIONE VOTO
     document.getElementById("form-voto-college").onsubmit = async (e) => {
       e.preventDefault();
       const sid = document.getElementById("voto-studente").value;
+      const dataIso = document.getElementById("voto-data").value;
       const esame = {
         id: crypto.randomUUID(),
         materia: document.getElementById("voto-materia").value,
         voto: document.getElementById("voto-valore").value,
         cfu: document.getElementById("voto-cfu").value,
-        semestre: document.getElementById("voto-semestre").value,
+        semestre: getSemestreFromData(dataIso),
         argomento: document.getElementById("voto-argomento").value,
-        data: new Date().toLocaleDateString("it-IT")
+        data: formatVotoData(dataIso)
       };
       await setDoc(doc(db, `${COLLEGE_ROOT}/records/${sid}/libretto/esami`), { esami: arrayUnion(esame) }, { merge: true });
       alert("Esame registrato con successo!");
       e.target.reset();
+      document.getElementById("voto-data").value = new Date().toISOString().split("T")[0];
     };
 
-    window.editExam = async (studentId, examId, materia, voto, cfu, semestre, argomento) => {
+    window.editExam = async (studentId, examId, materia, voto, cfu, semestre, argomento, dataExam) => {
       if (!isStaff(currentUser.role)) return;
       materia = decodeURIComponent(materia || "");
       voto = decodeURIComponent(voto || "");
       cfu = decodeURIComponent(cfu || "");
       semestre = decodeURIComponent(semestre || "");
       argomento = decodeURIComponent(argomento || "");
+      dataExam = decodeURIComponent(dataExam || "");
       const nuovoVoto = prompt("Nuovo voto:", voto);
       if (nuovoVoto === null || !nuovoVoto.trim()) return;
       const nuovaMateria = prompt("Materia (id, es. italiano, matematica):", materia);
@@ -833,8 +840,12 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
       if (nuovoCfu === null) return;
       const nuovoArgomento = prompt("Argomento:", argomento);
       if (nuovoArgomento === null) return;
-      const nuovoSemestre = prompt("Semestre:", semestre || "1° Semestre");
-      if (nuovoSemestre === null) return;
+      const ita = String(dataExam).match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+      const dataDefault = ita ? `${ita[3]}-${ita[2].padStart(2, "0")}-${ita[1].padStart(2, "0")}` : "";
+      const nuovaDataIso = prompt("Data voto (AAAA-MM-GG):", dataDefault);
+      if (nuovaDataIso === null || !nuovaDataIso.trim()) return;
+      const nuovaData = formatVotoData(nuovaDataIso.trim());
+      const nuovoSemestre = getSemestreFromData(nuovaDataIso.trim());
 
       const ref = doc(db, `${COLLEGE_ROOT}/records/${studentId}/libretto/esami`);
       const snap = await getDoc(ref);
@@ -850,7 +861,8 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
         voto: nuovoVoto.trim(),
         cfu: nuovoCfu.trim() || "6",
         semestre: nuovoSemestre.trim(),
-        argomento: nuovoArgomento.trim()
+        argomento: nuovoArgomento.trim(),
+        data: nuovaData
       };
       await setDoc(ref, { esami }, { merge: true });
     };
@@ -1107,20 +1119,6 @@ function initClassiDinamiche() {
   aggiornaVistaClasse();
 }
 
-    // Apertura / Chiusura Modale Interattivo Staff
-    const btnOpenModal = document.getElementById("btn-open-staff-modal");
-    const modalStaff = document.getElementById("modal-staff");
-    if (btnOpenModal) {
-      btnOpenModal.onclick = () => {
-        modalStaff.classList.remove("hidden");
-        modalStaff.classList.add("flex");
-      };
-      document.getElementById("btn-close-staff-modal").onclick = () => {
-        modalStaff.classList.add("hidden");
-        modalStaff.classList.remove("flex");
-      };
-    }
-
     // Submit Provvedimenti
     const formNota = document.getElementById("form-nota-college");
     if (formNota) formNota.onsubmit = async (e) => {
@@ -1237,8 +1235,6 @@ function initClassiDinamiche() {
 
       tbody.innerHTML = rows.join("");
     }
-
-
   </script>
 </body>
 </html>
