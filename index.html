@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fazbear College — Portale Universitario</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #070a13; color: #f1f5f9; }
+    .glass { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .glass-card { background: rgba(30, 41, 59, 0.4); border: 1px solid rgba(99, 102, 241, 0.1); border-radius: 1rem; transition: all 0.3s ease; }
+    .glass-card:hover { border-color: rgba(99, 102, 241, 0.4); transform: translateY(-2px); }
+    .badge-lode { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; font-weight: 800; box-shadow: 0 0 10px rgba(245, 158, 11, 0.3); }
+    .sidebar-active { background: rgba(79, 70, 229, 0.15); color: #818cf8; border-right: 3px solid #6366f1; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#05070a] p-4">
+    <div class="glass max-w-md w-full rounded-3xl p-10 text-center shadow-2xl border border-indigo-500/20">
+      <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-4xl shadow-[0_0_30px_rgba(79,70,229,0.2)]">
+        🎓
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tighter text-white mb-2">Fazbear College</h1>
+      <p class="text-slate-400 mb-8 font-medium">Benvenuto nel Portale Accademico Avanzato.</p>
+
+      <button id="btn-discord-login"
+        class="w-full py-4 px-6 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] transition-all font-bold text-white flex items-center justify-center gap-3 shadow-lg shadow-indigo-500/20 active:scale-95">
+        <img src="https://cdn-icons-png.flaticon.com/512/5968/5968756.png" class="w-6 h-6" alt="Discord">
+        Accedi con Discord
+      </button>
+
+      <p id="login-status" class="mt-6 text-xs text-slate-500 italic">Verifica identità in corso...</p>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="glass sticky top-0 z-40 border-b border-white/5 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-6">
+      <div class="flex items-center gap-4">
+        <div class="bg-indigo-600 p-2 rounded-lg shadow-lg shadow-indigo-500/20 text-xl">🎓</div>
+        <div>
+          <h1 class="font-black text-xl tracking-tight text-white uppercase">Fazbear College</h1>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-[0.1em]">Academic System Online</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 bg-black/20 p-1.5 rounded-2xl border border-white/5">
+        <select id="select-semestre" class="bg-transparent border-none text-sm font-semibold text-slate-300 focus:ring-0 px-3 cursor-pointer">
+          <option value="ALL">Intero Anno</option>
+          <option value="1° Semestre">1° Semestre</option>
+          <option value="2° Semestre">2° Semestre</option>
+        </select>
+
+        <select id="select-studente" class="hidden bg-slate-800 border-none text-sm rounded-xl px-3 py-1.5 text-indigo-300 font-bold">
+          <!-- Popolato da JS -->
+        </select>
+
+        <div class="flex items-center gap-3 pl-3 border-l border-white/10">
+          <div class="text-right hidden sm:block">
+            <div id="user-name" class="text-sm font-bold text-white leading-none">Caricamento...</div>
+            <div id="user-role" class="text-[9px] text-indigo-400 font-black uppercase">STUDENTE</div>
+          </div>
+          <img id="user-avatar" src="" alt="Avatar" class="w-10 h-10 rounded-xl object-cover ring-2 ring-indigo-500/20 bg-slate-800" />
+          <button id="btn-logout" class="p-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500 hover:text-white transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       1. BARRA DI CLASSE (SEZIONE A / B / C)
+  ========================================================== -->
+  <nav class="bg-[#0b0f1a] border-b border-white/5 overflow-x-auto">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-3 px-6 py-2.5">
+      <!-- Selettore Sezione a sinistra come nel Faz-Portal -->
+      <select id="select-classe" class="bg-indigo-600/20 border border-indigo-500/40 rounded-xl px-4 py-2 text-xs font-black uppercase tracking-wider text-indigo-300 focus:outline-none">
+        <option value="">Caricamento classi...</option>
+      </select>
+
+      <div class="h-5 w-px bg-white/10 mx-1"></div>
+
+      <!-- Viste di Classe -->
+      <button data-tab="agenda" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-lg shadow-indigo-500/20 transition-all">
+        📅 Diario &amp; Appello Classe
+      </button>
+      <button data-tab="tabellone" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 font-bold text-xs transition-all">
+        📊 Tabellone Valutazioni
+      </button>
+      <button data-tab="studenti" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 font-bold text-xs transition-all">
+        👥 Elenco Studenti
+      </button>
+      <button data-tab="bacheca" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 font-bold text-xs transition-all">
+        📢 Bacheca Campus
+      </button>
+
+      <!-- Tasto Interattivo Staff -->
+      <button id="btn-open-staff-modal" class="hidden ml-auto whitespace-nowrap px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-400 hover:text-slate-950 font-black text-xs border border-amber-500/30 transition-all cursor-pointer">
+        ⚡ REGISTRA ESAME / NOTA
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       2. SOTTO-BARRA FASCICOLO SINGOLO STUDENTE
+  ========================================================== -->
+  <div class="bg-slate-950/60 border-b border-white/5 px-6 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-3 text-xs">
+      <span class="text-slate-500 font-bold uppercase tracking-wider">Fascicolo Studente:</span>
+      <span id="label-studente-corrente" class="text-white font-black bg-white/5 px-3 py-1 rounded-lg">-</span>
+      <button data-tab="libretto" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 font-bold transition-all">
+        📘 Libretto Personale
+      </button>
+      <button data-tab="note" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 font-bold transition-all">
+        ⚠️ Provvedimenti &amp; Note (<span id="count-note-badge">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-6 md:p-8 space-y-8">
+
+    <!-- VISTA CLASSE 1: DIARIO LEZIONI & APPELLO DI SEZIONE -->
+    <section id="tab-agenda" class="tab-content space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 glass-card p-6 space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-4">
+            <h2 class="text-xl font-black text-white">Diario Lezioni • <span id="agenda-classe-title" class="text-indigo-400">Sezione -</span></h2>
+            <input type="date" id="agenda-date" class="bg-slate-900 border border-white/10 rounded-xl px-4 py-2 text-white text-xs font-bold" />
+          </div>
+
+          <form id="form-firma-college" class="hidden grid grid-cols-1 md:grid-cols-4 gap-3 pb-6 border-b border-white/5">
+            <select id="firma-fascia" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-white">
+              <option value="09:00 - 11:00">Blocco A (09-11)</option>
+              <option value="11:00 - 13:00">Blocco B (11-13)</option>
+              <option value="14:00 - 16:00">Blocco C (14-16)</option>
+              <option value="16:00 - 18:00">Blocco D (16-18)</option>
+            </select>
+            <select id="firma-materia" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-bold"></select>
+            <input type="text" id="firma-argomento" placeholder="Argomento lezione..." required
+              class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl px-4 py-2 text-xs uppercase tracking-wider">
+              Firma Registro
+            </button>
+          </form>
+
+          <div id="agenda-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Appello Presenze della Sezione -->
+        <div class="glass-card p-6 space-y-4">
+          <h3 class="text-base font-black text-white">📋 Appello di Classe</h3>
+          <div id="appello-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA CLASSE 2: TABELLONE VALUTAZIONI (TABELLA COMPLETA) -->
+    <section id="tab-tabellone" class="tab-content hidden space-y-6">
+      <div class="glass rounded-3xl overflow-hidden shadow-2xl">
+        <div class="px-8 py-5 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
+          <h2 class="text-lg font-bold text-white">Tabellone Voti e Medie di Classe</h2>
+          <span id="badge-classe-attiva" class="text-[10px] bg-indigo-500/10 text-indigo-400 px-3 py-1 rounded-full font-black uppercase">Sezione -</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead id="tabellone-thead" class="bg-black/30 text-slate-400 uppercase font-black"></thead>
+            <tbody id="tabellone-tbody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA CLASSE 3: ELENCO STUDENTI -->
+    <section id="tab-studenti" class="tab-content hidden space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <h2 class="text-lg font-bold text-white">Elenco Studenti della Sezione</h2>
+        <div id="studenti-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VISTA CLASSE 4: BACHECA -->
+    <section id="tab-bacheca" class="tab-content hidden space-y-6">
+      <div class="max-w-3xl mx-auto space-y-6">
+        <h2 class="text-2xl font-black text-white text-center">Bacheca Annunci Campus</h2>
+        <form id="form-bacheca" class="hidden flex gap-3">
+          <input type="text" id="bacheca-testo" placeholder="Nuovo annuncio..." required
+            class="flex-1 bg-slate-900 border border-white/10 rounded-2xl px-6 py-3 text-white text-sm" />
+          <button type="submit" class="bg-indigo-600 px-8 py-3 rounded-2xl text-white font-bold text-sm">Pubblica</button>
+        </form>
+        <div id="bacheca-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- VISTA STUDENTE 1: LIBRETTO PERSONALE -->
+    <section id="tab-libretto" class="tab-content hidden space-y-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-card p-6 flex flex-col">
+          <span class="text-xs font-black text-indigo-400 uppercase tracking-widest mb-2">Media Generale</span>
+          <div class="flex items-end gap-2">
+            <span id="kpi-media" class="text-4xl font-black text-white leading-none">-</span>
+            <span class="text-slate-500 font-bold mb-1">/ 10</span>
+          </div>
+        </div>
+        <div class="glass-card p-6 flex flex-col">
+          <span class="text-xs font-black text-emerald-400 uppercase tracking-widest mb-2">Crediti Acquisiti</span>
+          <div class="flex items-end gap-2">
+            <span id="kpi-cfu" class="text-4xl font-black text-emerald-400 leading-none">0</span>
+            <span class="text-slate-500 font-bold mb-1">CFU</span>
+          </div>
+        </div>
+        <div class="glass-card p-6 flex flex-col">
+          <span class="text-xs font-black text-amber-400 uppercase tracking-widest mb-2">Esami Superati</span>
+          <div id="kpi-esami" class="text-4xl font-black text-white leading-none">0 / 0</div>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl overflow-hidden shadow-2xl">
+        <div class="px-8 py-6 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
+          <h2 class="text-lg font-bold text-white">Esami e Valutazioni Individuali</h2>
+          <div class="text-[10px] bg-indigo-500/10 text-indigo-400 px-3 py-1 rounded-full font-black uppercase">Scala 0-10L</div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="bg-black/20 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                <th class="px-8 py-4">Materia / Corso</th>
+                <th class="px-8 py-4">Sessioni &amp; Voti</th>
+                <th class="px-8 py-4 text-center">Media</th>
+                <th class="px-8 py-4 text-center">CFU</th>
+                <th class="px-8 py-4 text-right">Esito</th>
+              </tr>
+            </thead>
+            <tbody id="libretto-tbody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA STUDENTE 2: PROVVEDIMENTI & NOTE -->
+    <section id="tab-note" class="tab-content hidden space-y-6">
+      <div class="glass-card p-8 space-y-4">
+        <h2 class="text-xl font-black text-white">Provvedimenti Disciplinari &amp; Convocazioni</h2>
+        <div id="note-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+      <!-- =========================================================
+       MODALE INTERATTIVO STAFF (REGISTRA ESAME O PROVVEDIMENTO)
+  ========================================================== -->
+  <div id="modal-staff" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass max-w-2xl w-full rounded-3xl p-6 md:p-8 space-y-6 border border-white/10 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-white/10 pb-4">
+        <h3 class="text-lg font-black text-amber-400">⚡ Pannello Registrazione Rapida</h3>
+        <button id="btn-close-staff-modal" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <form id="form-voto-college" class="space-y-4">
+        <div class="text-xs font-black uppercase text-emerald-400 tracking-wider">1. Registra Voto / Esame</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select id="voto-studente" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"></select>
+          <select id="voto-materia" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"></select>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <input type="text" id="voto-valore" placeholder="Voto (es. 8, 10L)" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+          <input type="number" id="voto-cfu" value="6" min="1" max="18" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+          <select id="voto-semestre" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+            <option value="1° Semestre">1° Semestre</option>
+            <option value="2° Semestre">2° Semestre</option>
+          </select>
+        </div>
+        <input type="text" id="voto-argomento" placeholder="Argomento dell'esame o prova..." required class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 rounded-xl text-xs uppercase tracking-widest">
+          ✅ Salva Valutazione
+        </button>
+      </form>
+
+      <form id="form-nota-college" class="space-y-3 pt-4 border-t border-white/10">
+        <div class="text-xs font-black uppercase text-rose-400 tracking-wider">2. Registra Provvedimento / Nota</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select id="nota-studente" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"></select>
+          <select id="nota-tipo" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+            <option value="Nota Disciplinare">Nota Disciplinare</option>
+            <option value="Convocazione Rettorato">Convocazione dal Rettore</option>
+          </select>
+        </div>
+        <input type="text" id="nota-testo" placeholder="Motivazione del provvedimento..." required class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-black py-2.5 rounded-xl text-xs uppercase tracking-widest">
+          🚨 Registra Provvedimento
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  </main>
+
+  <!-- FIREBASE & LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, getDocs, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // --- CONFIGURAZIONE UTENTE AGGIORNATA ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDlju6uXmXj3fRLYge-ya65J8ditM6rnM",
+      authDomain: "fnaf-school-bot.firebaseapp.com",
+      projectId: "fnaf-school-bot",
+      storageBucket: "fnaf-school-bot.firebasestorage.app",
+      appId: "1:862125328005:web:463c6fb776a0f7e1e24bec"
+    };
+
+    const DISCORD_CLIENT_ID = "1256247164998455327"; // Aggiorna se diverso
+    const REDIRECT_URI = window.location.origin + window.location.pathname;
+
+    const SHARED_ROOT = "artifacts/fnaf-school-bot/public/data";
+    const COLLEGE_ROOT = "artifacts/fnaf-college-portal/public/data";
+
+const LISTA_MATERIE = [
+{ id: "italiano", nome: "Italiano", emoji: "📚" },
+{ id: "matematica", nome: "Matematica", emoji: "📐" },
+{ id: "scienze", nome: "Scienze", emoji: "🧬" },
+{ id: "fisica", nome: "Fisica", emoji: "⚛️" },
+{ id: "storia", nome: "Storia", emoji: "🏛️" },
+{ id: "filosofia", nome: "Filosofia", emoji: "🧠" },
+{ id: "inglese", nome: "Inglese", emoji: "🇬🇧" },
+{ id: "francese", nome: "Francese", emoji: "🇫🇷" },
+{ id: "spagnolo", nome: "Spagnolo", emoji: "🇪🇸" },
+{ id: "tedesco", nome: "Tedesco", emoji: "🇩🇪" },
+{ id: "cinese", nome: "Cinese", emoji: "🇨🇳" },
+{ id: "educazione fisica", nome: "Educazione Fisica", emoji: "🏃" },
+{ id: "sport", nome: "Sport", emoji: "⚽" },
+{ id: "arte", nome: "Storia dell'Arte", emoji: "🎨" },
+{ id: "musica", nome: "Musica", emoji: "🎵" },
+{ id: "magia", nome: "Magia", emoji: "🪄" },
+{ id: "religione", nome: "Religione", emoji: "✝️" }
+];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let allUsers = {};
+    let selectedStudentId = null;
+    let unsubVoti = null;
+    let unsubAgenda = null;
+
+    function parseVoto(val) {
+      if (!val) return null;
+      const s = String(val).trim().toUpperCase();
+      if (s === "10L") return 10.5;
+      let num = parseFloat(s.replace(",", ".").replace("+", "").replace("-", "").replace("½", ""));
+      if (isNaN(num)) return null;
+      if (s.includes("½")) num += 0.5;
+      if (s.includes("+")) num += 0.25;
+      if (s.includes("-")) num -= 0.25;
+      return num;
+    }
+
+    function isStaff(role) {
+      return ["admin", "preside", "vicepreside", "vice preside", "prof", "docente", "università staff"].includes((role || "").toLowerCase());
+    }
+
+    // DISCORD LOGIN
+    document.getElementById("btn-discord-login").onclick = () => {
+      const url = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
+      window.location.href = url;
+    };
+
+    document.getElementById("btn-logout").onclick = () => {
+      localStorage.removeItem("fazbear_college_discord_id");
+      window.location.reload();
+    };
+
+    onAuthStateChanged(auth, async (fbUser) => {
+      if (!fbUser) { await signInAnonymously(auth); return; }
+
+      const hash = new URLSearchParams(window.location.hash.substring(1));
+      const accessToken = hash.get("access_token");
+      // MODALITÀ TEST LOCALE (ricordati di togliere l'ID fisso prima di metterlo online)
+let discordId = localStorage.getItem("fazbear_college_discord_id") || "477766915096313867";
+
+      if (accessToken) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        const res = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: `Bearer ${accessToken}` } });
+        const discordData = await res.json();
+        if (discordData.id) {
+          discordId = discordData.id;
+          localStorage.setItem("fazbear_college_discord_id", discordId);
+        }
+      }
+
+      if (!discordId) {
+        document.getElementById("login-status").textContent = "Accesso richiesto.";
+        return;
+      }
+
+      const snapUsers = await getDocs(collection(db, `${SHARED_ROOT}/assignments`));
+      snapUsers.forEach(d => { allUsers[d.id] = { id: d.id, ...d.data() }; });
+      currentUser = allUsers[discordId];
+
+      if (!currentUser) {
+        document.getElementById("login-status").textContent = "❌ Utente non registrato nel sistema.";
+        return;
+      }
+
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("user-name").textContent = currentUser.name;
+      document.getElementById("user-role").textContent = currentUser.role || "Studente";
+      document.getElementById("user-avatar").src = currentUser.avatar_npc || currentUser.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=4f46e5&color=fff`;
+
+      initApp();
+    });
+
+    let selectedClasse = "";
+
+    function initApp() {
+      // Popola Materie
+      const materieHtml = LISTA_MATERIE.map(m => `<option value="${m.id}">${m.emoji} ${m.nome}</option>`).join("");
+      document.getElementById("firma-materia").innerHTML = materieHtml;
+      document.getElementById("voto-materia").innerHTML = materieHtml;
+
+      const staff = isStaff(currentUser.role);
+      const selClasse = document.getElementById("select-classe");
+      const classiTrovate = new Set();
+
+      // Scansiona tutti i documenti di assignments per estrarre le classi reali tramite ID
+      Object.entries(allUsers).forEach(([docId, data]) => {
+        const isStud = (data.role || "").toLowerCase().includes("student");
+        const cls = (data.classe || "").trim().toUpperCase();
+        if (isStud && cls && cls !== "NESSUNA") {
+          classiTrovate.add(cls);
+        }
+      });
+
+      const listaClassi = Array.from(classiTrovate).sort();
+      selClasse.innerHTML = listaClassi.map(c => `<option value="${c}">Sezione ${c}</option>`).join("");
+
+      if (staff) {
+        document.getElementById("select-studente").classList.remove("hidden");
+        document.getElementById("btn-open-staff-modal")?.classList.remove("hidden");
+        document.getElementById("form-firma-college").classList.remove("hidden");
+        document.getElementById("form-bacheca").classList.remove("hidden");
+
+        selectedClasse = listaClassi[0] || "A";
+        selClasse.value = selectedClasse;
+
+        // Nel pannello di registrazione rapida staff mostra tutti gli studenti con la loro sezione
+        const allStuds = Object.entries(allUsers)
+          .filter(([id, u]) => (u.role || "").toLowerCase().includes("student"))
+          .map(([id, u]) => ({ id, ...u }))
+          .sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
+        document.getElementById("voto-studente").innerHTML = allStuds
+          .map(s => `<option value="${s.id}">${s.name || s.id} (Sez. ${(s.classe || '-').toUpperCase()})</option>`)
+          .join("");
+
+        document.getElementById("select-studente").onchange = (e) => {
+          selectedStudentId = e.target.value;
+          listenLibretto(selectedStudentId);
+        };
+      } else {
+        selectedClasse = (currentUser.classe || listaClassi[0] || "A").toUpperCase();
+        selClasse.value = selectedClasse;
+        selClasse.disabled = true;
+        selectedStudentId = currentUser.id;
+      }
+
+      selClasse.onchange = (e) => {
+        selectedClasse = e.target.value;
+        aggiornaVistaClasse();
+      };
+
+      document.getElementById("select-semestre").onchange = () => listenLibretto(selectedStudentId);
+
+      aggiornaVistaClasse();
+      listenBacheca();
+    }
+
+    function aggiornaVistaClasse() {
+      const badge = document.getElementById("badge-classe-attiva");
+      if (badge) badge.textContent = `Sezione ${selectedClasse}`;
+
+      // Filtra i compagni della sezione selezionata usando esclusivamente l'ID del documento
+      const studentiSezione = Object.entries(allUsers)
+        .filter(([docId, data]) => {
+          const isStud = (data.role || "").toLowerCase().includes("student");
+          return isStud && (data.classe || "").trim().toUpperCase() === selectedClasse;
+        })
+        .map(([docId, data]) => ({ id: docId, ...data }))
+        .sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
+
+      const selStudente = document.getElementById("select-studente");
+      if (selStudente && isStaff(currentUser.role)) {
+        selStudente.innerHTML = studentiSezione.map(s => `<option value="${s.id}">${s.name || s.id}</option>`).join("");
+        selectedStudentId = studentiSezione[0]?.id || null;
+        if (selectedStudentId) selStudente.value = selectedStudentId;
+      }
+
+      // Aggiorna le card nel Tabellone Sezione
+      const grid = document.getElementById("tabellone-grid");
+      if (grid) {
+        grid.innerHTML = studentiSezione.map(s => {
+          const avatarUrl = s.avatar_npc || s.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.name || s.id)}&background=4f46e5&color=fff`;
+          return `
+            <div class="glass-card p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${avatarUrl}" class="w-10 h-10 rounded-full object-cover bg-slate-800" />
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-white truncate">${s.name || s.id}</div>
+                  <div class="text-[11px] text-indigo-400 font-semibold">Sezione ${selectedClasse}</div>
+                </div>
+              </div>
+              ${isStaff(currentUser.role) ? `
+                <button onclick="document.getElementById('select-studente').value='${s.id}'; document.getElementById('select-studente').dispatchEvent(new Event('change')); document.querySelector('[data-tab=libretto]').click();"
+                  class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white text-xs font-bold transition-all">
+                  Libretto
+                </button>
+              ` : ""}
+            </div>
+          `;
+        }).join("") || `<p class="text-sm text-slate-400 col-span-full">Nessuno studente trovato per questa sezione.</p>`;
+      }
+
+      listenLibretto(selectedStudentId);
+      listenAgenda();
+    }
+
+    function listenLibretto(studentId) {
+      if (!studentId) return;
+      if (unsubVoti) unsubVoti();
+      const ref = doc(db, `${COLLEGE_ROOT}/records/${studentId}/libretto/esami`);
+      unsubVoti = onSnapshot(ref, (snap) => {
+        const data = snap.exists() ? snap.data().esami || [] : [];
+        const filter = document.getElementById("select-semestre").value;
+        const filtered = filter === "ALL" ? data : data.filter(v => v.semestre === filter);
+        renderLibretto(filtered);
+      });
+    }
+
+    function renderLibretto(votiList) {
+      const tbody = document.getElementById("libretto-tbody");
+      let totalCfu = 0, sumMedie = 0, countMedie = 0, passed = 0;
+
+      tbody.innerHTML = LISTA_MATERIE.map(m => {
+        const items = votiList.filter(v => (v.materia || "").toLowerCase() === m.id);
+        const vals = items.map(v => parseVoto(v.voto)).filter(n => n !== null);
+        const avg = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length) : null;
+        const cfu = items.reduce((acc, v) => acc + (parseVoto(v.voto) >= 6 ? (Number(v.cfu)||6) : 0), 0);
+
+        if (avg !== null) {
+          sumMedie += avg; countMedie++;
+          if (avg >= 6) passed++;
+        }
+        totalCfu += cfu;
+
+        const badges = items.map(v => {
+          const isLode = String(v.voto).toUpperCase() === "10L";
+          const color = isLode ? "badge-lode" : (parseVoto(v.voto) >= 6 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" : "bg-rose-500/10 text-rose-400 border border-rose-500/20");
+          return `<span title="${v.argomento || ''}" class="inline-block px-3 py-1 rounded-lg text-xs font-bold mr-2 mb-2 ${color}">${v.voto}</span>`;
+        }).join("") || `<span class="text-slate-600 text-xs">-</span>`;
+
+        return `
+          <tr class="hover:bg-white/[0.02] transition-colors">
+            <td class="px-8 py-5">
+              <div class="flex items-center gap-3">
+                <span class="text-xl">${m.emoji}</span>
+                <span class="font-bold text-white">${m.nome}</span>
+              </div>
+            </td>
+            <td class="px-8 py-5">${badges}</td>
+            <td class="px-8 py-5 text-center font-black text-indigo-300">${avg ? avg.toFixed(1) : "-"}</td>
+            <td class="px-8 py-5 text-center font-bold text-slate-400">${cfu}</td>
+            <td class="px-8 py-5 text-right">
+              ${avg >= 6 ? '<span class="text-[10px] bg-emerald-500/10 text-emerald-500 px-2 py-1 rounded-md font-black uppercase">Approvato</span>' : (avg === null ? '-' : '<span class="text-[10px] bg-rose-500/10 text-rose-500 px-2 py-1 rounded-md font-black uppercase">Respinto</span>')}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("kpi-media").textContent = countMedie ? (sumMedie / countMedie).toFixed(2) : "-";
+      document.getElementById("kpi-cfu").textContent = totalCfu;
+      document.getElementById("kpi-esami").textContent = `${passed} / ${countMedie}`;
+    }
+
+    // FORM REGISTRAZIONE VOTO
+    document.getElementById("form-voto-college").onsubmit = async (e) => {
+      e.preventDefault();
+      const sid = document.getElementById("voto-studente").value;
+      const esame = {
+        id: crypto.randomUUID(),
+        materia: document.getElementById("voto-materia").value,
+        voto: document.getElementById("voto-valore").value,
+        cfu: document.getElementById("voto-cfu").value,
+        semestre: document.getElementById("voto-semestre").value,
+        argomento: document.getElementById("voto-argomento").value,
+        data: new Date().toLocaleDateString("it-IT")
+      };
+      await setDoc(doc(db, `${COLLEGE_ROOT}/records/${sid}/libretto/esami`), { esami: arrayUnion(esame) }, { merge: true });
+      alert("Esame registrato con successo!");
+      e.target.reset();
+    };
+
+    // BACHECA
+    function listenBacheca() {
+      onSnapshot(doc(db, `${COLLEGE_ROOT}/bulletin/college`), (snap) => {
+        const posts = snap.exists() ? snap.data().posts || [] : [];
+        document.getElementById("bacheca-list").innerHTML = posts.slice().reverse().map(p => `
+          <div class="glass-card p-6">
+            <div class="flex justify-between items-center mb-3">
+              <span class="font-black text-indigo-400 text-xs uppercase tracking-widest">${p.autore}</span>
+              <span class="text-[10px] text-slate-500">${p.data}</span>
+            </div>
+            <p class="text-slate-200 text-sm leading-relaxed">${p.testo}</p>
+          </div>
+        `).join("");
+      });
+    }
+
+    document.getElementById("form-bacheca").onsubmit = async (e) => {
+      e.preventDefault();
+      const testo = document.getElementById("bacheca-testo").value;
+      await setDoc(doc(db, `${COLLEGE_ROOT}/bulletin/college`), {
+        posts: arrayUnion({ testo, autore: currentUser.name, data: new Date().toLocaleString("it-IT") })
+      }, { merge: true });
+      e.target.reset();
+    };
+
+    // AGENDA (separata per classe selezionata)
+    const dateInput = document.getElementById("agenda-date");
+    dateInput.value = new Date().toISOString().split("T")[0];
+    dateInput.onchange = listenAgenda;
+
+    function listenAgenda() {
+      if (unsubAgenda) unsubAgenda();
+      const iso = dateInput.value;
+      const cls = selectedClasse || "A";
+      unsubAgenda = onSnapshot(doc(db, `${COLLEGE_ROOT}/agendas_college/${cls}_${iso}`), (snap) => {
+        const firme = snap.exists() ? snap.data().firme || [] : [];
+        document.getElementById("agenda-list").innerHTML = firme.map(f => `
+          <div class="flex gap-6 p-4 rounded-2xl bg-white/[0.03] border border-white/5 items-center">
+            <div class="text-xs font-black text-indigo-500 bg-indigo-500/10 px-3 py-2 rounded-xl whitespace-nowrap">${f.fascia}</div>
+            <div class="flex-1">
+              <div class="text-sm font-black text-white uppercase tracking-tight">${f.materia}</div>
+              <div class="text-xs text-slate-400">${f.argomento}</div>
+            </div>
+            <div class="text-[10px] font-bold text-slate-500 italic">Prof. ${f.docente}</div>
+          </div>
+        `).join("") || `<p class="text-center py-8 text-slate-600 font-bold italic text-sm">Nessuna lezione registrata per la Sezione ${cls} in questa data.</p>`;
+      });
+    }
+
+    document.getElementById("form-firma-college").onsubmit = async (e) => {
+      e.preventDefault();
+      const iso = dateInput.value;
+      const cls = selectedClasse || "A";
+      const firma = {
+        fascia: document.getElementById("firma-fascia").value,
+        materia: document.getElementById("firma-materia").value,
+        argomento: document.getElementById("firma-argomento").value,
+        docente: currentUser.name
+      };
+      await setDoc(doc(db, `${COLLEGE_ROOT}/agendas_college/${cls}_${iso}`), { firme: arrayUnion(firma) }, { merge: true });
+      document.getElementById("firma-argomento").value = "";
+    };
+
+
+    // TAB SYSTEM
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("bg-indigo-600", "text-white");
+          b.classList.add("text-slate-400");
+        });
+        btn.classList.add("bg-indigo-600", "text-white");
+        btn.classList.remove("text-slate-400");
+        
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+      };
+    });
+
+function initClassiDinamiche() {
+  const selClasse = document.getElementById("select-classe");
+  const classiTrovate = new Set();
+
+  // Scansiona tutti i documenti di assignments senza nomi hardcoded
+  Object.entries(allUsers).forEach(([docId, data]) => {
+    const isStudente = (data.role || "").toLowerCase().includes("student");
+    const cls = (data.classe || "").trim().toUpperCase();
+    if (isStudente && cls && cls !== "NESSUNA") {
+      classiTrovate.add(cls);
+    }
+  });
+
+  const listaClassi = Array.from(classiTrovate).sort();
+  selClasse.innerHTML = listaClassi.map(c => `<option value="${c}">Sezione ${c}</option>`).join("");
+
+  // Se l'utente loggato è uno studente, blocca sulla sua classe; se è staff, permette di cambiarla
+  if (!isStaff(currentUser.role)) {
+    selectedClasse = (currentUser.classe || listaClassi[0] || "A").toUpperCase();
+    selClasse.value = selectedClasse;
+    selClasse.disabled = true;
+  } else {
+    selectedClasse = listaClassi[0] || "A";
+    selClasse.value = selectedClasse;
+  }
+
+  selClasse.addEventListener("change", (e) => {
+    selectedClasse = e.target.value;
+    aggiornaVistaClasse();
+  });
+
+  aggiornaVistaClasse();
+}
+
+    // Apertura / Chiusura Modale Interattivo Staff
+    const btnOpenModal = document.getElementById("btn-open-staff-modal");
+    const modalStaff = document.getElementById("modal-staff");
+    if (btnOpenModal) {
+      btnOpenModal.onclick = () => {
+        modalStaff.classList.remove("hidden");
+        modalStaff.classList.add("flex");
+      };
+      document.getElementById("btn-close-staff-modal").onclick = () => {
+        modalStaff.classList.add("hidden");
+        modalStaff.classList.remove("flex");
+      };
+    }
+
+    // Submit Provvedimenti
+    document.getElementById("form-nota-college").onsubmit = async (e) => {
+      e.preventDefault();
+      const sid = document.getElementById("nota-studente").value;
+      const nota = {
+        id: crypto.randomUUID(),
+        tipo: document.getElementById("nota-tipo").value,
+        testo: document.getElementById("nota-testo").value,
+        autore: currentUser.name,
+        data: new Date().toLocaleDateString("it-IT")
+      };
+      await setDoc(doc(db, `${COLLEGE_ROOT}/records/${sid}/libretto/note`), { note: arrayUnion(nota) }, { merge: true });
+      alert("Provvedimento registrato!");
+      e.target.reset();
+    };
+
+    // Listener Note dello studente selezionato
+    let unsubNote = null;
+    function listenNote(studentId) {
+      if (!studentId) return;
+      if (unsubNote) unsubNote();
+      unsubNote = onSnapshot(doc(db, `${COLLEGE_ROOT}/records/${studentId}/libretto/note`), (snap) => {
+        const notes = snap.exists() ? snap.data().note || [] : [];
+        document.getElementById("count-note-badge").textContent = notes.length;
+        document.getElementById("note-list").innerHTML = notes.slice().reverse().map(n => `
+          <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-black text-rose-400 uppercase">${n.tipo}</span>
+              <span class="text-slate-400">${n.data} • ${n.autore}</span>
+            </div>
+            <p class="text-sm text-slate-200">${n.testo}</p>
+          </div>
+        `).join("") || `<p class="text-sm text-slate-500 italic">Nessun provvedimento registrato per questo studente.</p>`;
+      });
+    }
+
+    // Tabella Valutazioni di Classe (Studenti x Materie)
+    async function renderTabelloneClasse(studentiSezione) {
+      const thead = document.getElementById("tabellone-thead");
+      const tbody = document.getElementById("tabellone-tbody");
+
+      thead.innerHTML = `
+        <tr>
+          <th class="px-4 py-3 sticky left-0 bg-[#0b0f1a]">Studente</th>
+          ${LISTA_MATERIE.map(m => `<th class="px-3 py-3 text-center" title="${m.nome}">${m.emoji}</th>`).join("")}
+          <th class="px-4 py-3 text-center text-indigo-400">Media</th>
+        </tr>
+      `;
+
+      const rows = await Promise.all(studentiSezione.map(async (s) => {
+        const snap = await getDoc(doc(db, `${COLLEGE_ROOT}/records/${s.id}/libretto/esami`));
+        const esami = snap.exists() ? snap.data().esami || [] : [];
+        let sum = 0, cnt = 0;
+
+        const cells = LISTA_MATERIE.map(m => {
+          const mv = esami.filter(v => (v.materia || "").toLowerCase() === m.id).map(v => parseVoto(v.voto)).filter(n => n !== null);
+          if (!mv.length) return `<td class="px-3 py-3 text-center text-slate-600">-</td>`;
+          const avg = mv.reduce((a, b) => a + b, 0) / mv.length;
+          sum += avg; cnt++;
+          const clsColor = avg >= 6 ? "text-emerald-400 font-bold" : "text-rose-400 font-bold";
+          return `<td class="px-3 py-3 text-center ${clsColor}">${avg.toFixed(1)}</td>`;
+        }).join("");
+
+        const genAvg = cnt ? (sum / cnt).toFixed(2) : "-";
+        return `
+          <tr class="hover:bg-white/[0.02]">
+            <td class="px-4 py-3 font-bold text-white sticky left-0 bg-[#0b0f1a] whitespace-nowrap">${s.name || s.id}</td>
+            ${cells}
+            <td class="px-4 py-3 text-center font-black text-indigo-300">${genAvg}</td>
+          </tr>
+        `;
+      }));
+
+      tbody.innerHTML = rows.join("");
+    }
+
+
+  </script>
+</body>
+</html>
