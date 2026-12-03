@@ -562,8 +562,27 @@ const LISTA_MATERIE = [
 { id: "arte", nome: "Storia dell'Arte", emoji: "🎨" },
 { id: "musica", nome: "Musica", emoji: "🎵" },
 { id: "magia", nome: "Magia", emoji: "🪄" },
-{ id: "religione", nome: "Religione", emoji: "✝️" }
+{ id: "religione", nome: "Religione", emoji: "✝️" },
+{ id: "educazione civica", nome: "Educazione Civica", emoji: "⚖️" },
+{ id: "informatica", nome: "Informatica", emoji: "💻" }
 ];
+
+const ALIAS_MATERIE = {
+    "ginnastica": "educazione fisica",
+    "motoria": "educazione fisica",
+    "ed. fisica": "educazione fisica",
+    "civica": "educazione civica",
+    "ed. civica": "educazione civica",
+    "ict": "informatica",
+    "programmazione": "informatica",
+    "info": "informatica"
+};
+
+function getMateriaInfo(sid) {
+    const clean = (sid || "").trim().toLowerCase();
+    const mappedId = ALIAS_MATERIE[clean] || clean;
+    return LISTA_MATERIE.find(x => x.id === mappedId || x.nome.toLowerCase() === mappedId) || null;
+}
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -609,6 +628,19 @@ const LISTA_MATERIE = [
     function isStaff(role) {
       return ["admin", "preside", "vicepreside", "vice preside", "prof", "docente", "università staff"].includes((role || "").toLowerCase());
     }
+    function isDocente(role) {
+    const r = (role || "").toLowerCase().trim();
+    return ["admin", "preside", "vicepreside", "vice preside", "prof", "docente"].includes(r);
+}
+
+function isOperativo(role) {
+    const r = (role || "").toLowerCase().trim();
+    return ["bidello", "segreteria", "tecnico", "counselor", "ata", "counselor scolastico"].includes(r);
+}
+
+function isAnyStaff(role) {
+    return isAdmin(role) || isDocente(role) || isOperativo(role);
+}
 
     // DISCORD LOGIN
 document.getElementById("btn-discord-login").onclick = () => {
@@ -696,18 +728,39 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
     // Gestione schermate interne allo Spazio Classe (Card grandi -> Schermata dedicata)
 window.openClassSub = (sub) => {
   const cardsMenu = document.getElementById("class-cards-menu");
-  // Nasconde tutti i contenuti specifici (Agenda, Tabellone, Elenco)
+  const role = (currentUser.role || "").toLowerCase().trim();
+  const isDocenteOAdmin = isDocente(role) || isAdmin(role);
+  const isOperativo = ["bidello", "ata", "segreteria", "tecnico", "counselor", "counselor scolastico"].includes(role);
+  const isStaffAll = isDocenteOAdmin || isOperativo;
+
+  // Nasconde il pulsante "← Torna a Gestione Classe" agli studenti
+  document.querySelectorAll("#view-spazio-classe button").forEach(btn => {
+    if (btn.textContent.includes("Torna a Gestione Classe") || btn.textContent.includes("Cambia classe")) {
+      btn.classList.toggle("hidden", !isStaffAll);
+    }
+  });
+
+  // Se uno studente prova ad aprire il menu gestione classe, lo mandiamo in Home
+  if (sub === "menu" && !isStaffAll) {
+    window.openView("view-home");
+    return;
+  }
+
+  // Se uno studente o un Operativo (Bidello/Tecnico/Counselor) prova ad aprire il Tabellone, lo blocchiamo
+  if (sub === "tabellone" && !isDocenteOAdmin) {
+    alert("Accesso negato: Solo i docenti possono visualizzare il tabellone voti.");
+    return;
+  }
+
   document.querySelectorAll(".class-subcontent").forEach(c => c.classList.add("hidden"));
-  
   if (sub === "menu") {
-    // Mostra solo le 3 card grandi di scelta
     cardsMenu?.classList.remove("hidden");
   } else {
-    // Nasconde il menu e mostra il contenuto selezionato
     cardsMenu?.classList.add("hidden");
     document.getElementById(`classtab-${sub}`)?.classList.remove("hidden");
   }
 };
+
 
     // Gestione schermate interne al Profilo Studente (Panoramica -> Schermata dedicata)
     window.openStudSub = (sub) => {
@@ -743,31 +796,59 @@ window.openClassSub = (sub) => {
       window.openView("view-spazio-classe");
     };
 
-    window.openStudentProfile = (studId) => {
-      selectedStudentId = studId;
-      const s = allUsers[studId];
-      if (!s) return;
+window.openStudentProfile = (studId) => {
+    selectedStudentId = studId;
+    const s = allUsers[studId];
+    if (!s) return;
 
-      document.getElementById("prof-stud-name").textContent = s.name || s.id;
-      document.getElementById("prof-stud-class").textContent = `Sezione ${(s.classe || selectedClasse).toUpperCase()}`;
-      document.getElementById("prof-stud-avatar").src = s.avatar_npc || s.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.name || s.id)}&background=4f46e5&color=fff`;
+    const isMe = studId === currentUser.id;
+    const role = (currentUser.role || "").toLowerCase().trim();
+    const isDocenteOAdmin = isDocente(role) || isAdmin(role);
+    const canSeeGrades = isMe || isDocenteOAdmin;
 
-      // Mostra i pulsanti dei modali (Voto e Nota) solo allo Staff/Admin
-const canEdit = isStaff(currentUser.role) || isAdmin(currentUser.role);
-document.querySelectorAll("[onclick*='openModal'], .staff-voto-button").forEach(btn => {
-  btn.classList.toggle("hidden", !canEdit);
-});
+    if (!canSeeGrades) {
+        alert("🔒 Accesso negato: i dati accademici e disciplinari degli studenti sono riservati ai docenti.");
+        return;
+    }
 
-      listenLibretto(studId);
-      if (typeof listenNote === "function") listenNote(studId);
-      window.openStudSub("panoramica");
-      window.openView("view-profilo-studente");
-    };
+    document.querySelector("#view-profilo-studente .text-indigo-400").textContent = isMe
+        ? "Fazbear College • Il Mio Profilo"
+        : "Fazbear College • Profilo Consultato";
+    document.getElementById("prof-stud-name").textContent = s.name || s.id;
+    document.getElementById("prof-stud-class").textContent = `Sezione ${(s.classe || "A").toUpperCase()}`;
+    document.getElementById("prof-stud-avatar").src = s.avatar_npc || s.avatar || "";
 
-    window.openStudentDirect = (studId, subName) => {
-      window.openStudentProfile(studId);
-      window.openStudSub(subName);
-    };
+    // Nasconde "Torna al Profilo" quando lo studente guarda i propri dati
+    document.querySelectorAll("#view-profilo-studente button").forEach(b => {
+        if (b.textContent.includes("Torna al Profilo")) {
+            b.classList.toggle("hidden", isMe);
+        }
+    });
+
+    // Pulsanti Voto/Nota/Firma visibili solo a Docenti/Admin
+    document.querySelectorAll(".staff-voto-button, .staff-nota-button, .staff-firma-button").forEach(b => {
+        b.classList.toggle("hidden", !isDocenteOAdmin);
+    });
+
+    listenLibretto(studId);
+    listenNote(studId);
+    window.openStudSub("panoramica");
+    window.openView("view-profilo-studente");
+};
+
+
+
+window.openStudentDirect = (studId, subName) => {
+    window.openStudentProfile(studId);
+    window.openStudSub(subName);
+
+    const isMe = studId === currentUser.id;
+    document.querySelectorAll("#view-profilo-studente button").forEach(btn => {
+        if (btn.textContent.includes("Torna al Profilo")) {
+            btn.classList.toggle("hidden", isMe);
+        }
+    });
+};
 
 
 
@@ -828,12 +909,23 @@ function initApp() {
     updateTopDate();
     const admin = isAdmin(currentUser.role);
     const staff = isStaff(currentUser.role);
+    const isOperativo = ["bidello", "ata", "segreteria", "tecnico", "counselor", "counselor scolastico"].includes((currentUser.role || "").toLowerCase().trim());
+    const isStaffAll = staff || admin || isOperativo;
     
-    // Sblocca form Bacheca e pulsante Torna all'Elenco per Staff e Admin
-    document.getElementById("form-bacheca")?.classList.toggle("hidden", !(staff || admin));
+    // Sblocca form Bacheca per tutto lo Staff (anche Bidello/Segreteria/Tecnico/Counselor)
+    document.getElementById("form-bacheca")?.classList.toggle("hidden", !isStaffAll);
+    // Pulsanti didattici e Torna all'Elenco solo per Docenti/Admin
     document.getElementById("btn-back-to-class")?.classList.toggle("hidden", !(staff || admin));
     document.querySelectorAll(".staff-firma-button, .staff-voto-button, .staff-nota-button").forEach(b => {
         b.classList.toggle("hidden", !(staff || admin));
+    });
+
+    // Nasconde "Cambia classe" agli studenti (visibile solo a Staff/Admin)
+    document.getElementById("btn-cambia-classe")?.classList.toggle("hidden", !isStaffAll);
+    document.querySelectorAll("button").forEach(btn => {
+        if (btn.textContent.trim().toLowerCase().includes("cambia classe")) {
+            btn.classList.toggle("hidden", !isStaffAll);
+        }
     });
 
     const sidebarMenu = document.getElementById("sidebar-menu");
@@ -843,9 +935,9 @@ function initApp() {
         <button onclick="window.openView('view-bacheca')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📢 Bacheca Campus</button>
     `;
 
-    if (staff || admin) {
+    if (isStaffAll) {
         menuItems += `
-            <div class="pt-4 pb-2 px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-t border-white/5 mt-4">Area Docenti</div>
+            <div class="pt-4 pb-2 px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-t border-white/5 mt-4">Area Personale</div>
             <button onclick="window.openView('view-hub-classi')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🏫 Registro Classi</button>
             <button onclick="window.renderStaffList()" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📋 Elenco Staff</button>
         `;
@@ -858,7 +950,7 @@ function initApp() {
         `;
     }
 
-    if (!staff && !admin) {
+    if (!isStaffAll) {
         const myClass = (currentUser.classe || "A").toUpperCase();
         menuItems += `
             <div class="pt-4 pb-2 px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-t border-white/5 mt-4">Carriera</div>
@@ -883,7 +975,8 @@ function renderHomeHub() {
     const nameSpan = document.getElementById("home-user-name");
     if (nameSpan) nameSpan.textContent = currentUser.name;
 
-    const staff = isStaff(currentUser.role);
+    const isOperativo = ["bidello", "ata", "segreteria", "tecnico", "counselor", "counselor scolastico"].includes((currentUser.role || "").toLowerCase().trim());
+    const staff = isStaff(currentUser.role) || isOperativo;
     const admin = isAdmin(currentUser.role);
     const myClass = (currentUser.classe || "A").toUpperCase();
 
@@ -981,44 +1074,91 @@ window.openStudentProfile = (studId) => {
     window.openView("view-profilo-studente");
 };
 
-// --- FIX PROFILO PERSONALE STAFF (MATERIE) ---
 window.openPersonalProfile = () => {
     const u = currentUser;
+    const role = (u.role || "studente").toLowerCase().trim();
+
     document.getElementById("my-name").textContent = u.name;
     document.getElementById("my-avatar").src = u.avatar_npc || u.avatar || "";
     document.getElementById("my-role-badge").textContent = u.role || "Studente";
 
-    const isStud = !isStaff(u.role);
-    document.getElementById("my-student-stats").classList.toggle("hidden", !isStud);
-    document.getElementById("my-staff-info").classList.toggle("hidden", isStud);
+    const isDocente = ["admin", "preside", "vicepreside", "vice preside", "prof", "docente"].includes(role);
+    const isOperativo = ["bidello", "ata", "segreteria", "tecnico", "counselor", "counselor scolastico"].includes(role);
+    const isStud = !isDocente && !isOperativo;
+
+    document.getElementById("my-student-stats")?.classList.toggle("hidden", !isStud);
+    document.getElementById("my-staff-info")?.classList.toggle("hidden", isStud);
 
     if (isStud) {
-        // ... (statistiche studente)
+        // Statistiche studente (Media, CFU, Esami)
+        listenLibretto(u.id);
+    } else if (isOperativo) {
+        // Profilo dedicato per Bidello, Segreteria, Tecnico e Counselor
+        const mansioni = {
+            bidello: "Sorveglianza corridoi, apertura/chiusura aule, gestione campanella e ordine del campus.",
+            ata: "Collaboratore scolastico • Sorveglianza corridoi e gestione logistica del campus.",
+            segreteria: "Gestione anagrafiche studenti, comunicazioni ufficiali in bacheca e amministrazione.",
+            tecnico: "Manutenzione laboratori, sistemi informatici e supporto tecnico delle aule.",
+            counselor: "Sportello ascolto, supporto psicologico agli studenti e colloqui di orientamento.",
+            "counselor scolastico": "Sportello ascolto, supporto psicologico agli studenti e colloqui di orientamento."
+        };
+        document.getElementById("my-subjects-list").innerHTML = `
+            <div class="w-full p-4 rounded-xl bg-white/5 border border-white/10 text-left space-y-1">
+                <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Incarico Operativo</p>
+                <p class="text-sm text-slate-200">${mansioni[role] || "Personale operativo del Fazbear College."}</p>
+            </div>
+        `;
     } else {
-        // Mostra materie per Staff
+        // Docenti / Dirigenza: mostra le materie assegnate
         let rawSubs = u.subjects || u.materie || u.materia || [];
-        if (typeof rawSubs === "string") rawSubs = rawSubs.split(",");
-        
+        if (typeof rawSubs === "string") rawSubs = rawSubs.split(",").map(s => s.trim()).filter(Boolean);
+
         document.getElementById("my-subjects-list").innerHTML = rawSubs.map(sid => {
-            const m = LISTA_MATERIE.find(x => x.id === sid.trim().toLowerCase());
+            const m = LISTA_MATERIE.find(x => x.id === sid.toLowerCase() || x.nome.toLowerCase() === sid.toLowerCase());
             return `<span class="px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 rounded-full text-xs font-bold">${m ? m.emoji + ' ' + m.nome : sid}</span>`;
-        }).join("") || "Nessuna materia assegnata.";
+        }).join("") || `<span class="text-xs text-slate-400">Tutte le materie (Direzione / Amministrazione)</span>`;
     }
+
     window.openView("view-profilo-personale");
 };
 
-// --- GESTIONE STAFF CLICCABILE ---
+// --- GESTIONE STAFF CLICCABILE (Docenti + Personale ATA/Operativo) ---
 window.renderStaffList = () => {
     const grid = document.getElementById("staff-list-grid");
-    const staffMembers = Object.values(allUsers).filter(u => isStaff(u.role));
+    const ruoliOperativi = ["bidello", "ata", "segreteria", "tecnico", "counselor", "counselor scolastico"];
+    
+    const staffMembers = Object.values(allUsers)
+        .filter(u => {
+            const r = (u.role || "").toLowerCase().trim();
+            return isStaff(r) || isAdmin(r) || ruoliOperativi.includes(r);
+        })
+        .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 
     grid.innerHTML = staffMembers.map(s => {
-        let rawSubs = s.subjects || s.materie || s.materia || [];
-        if (typeof rawSubs === "string") rawSubs = rawSubs.split(",");
-        const subsHtml = rawSubs.map(sid => {
-            const m = LISTA_MATERIE.find(x => x.id === sid.trim().toLowerCase());
-            return m ? m.emoji : "";
-        }).join(" ");
+        const r = (s.role || "").toLowerCase().trim();
+        const isOp = ruoliOperativi.includes(r);
+        let badgeHtml = "";
+
+        if (isOp) {
+            const iconeOperative = {
+                bidello: "🧹 Collaboratore / Bidello",
+                ata: "🧹 Personale ATA",
+                segreteria: "🗂️ Segreteria",
+                tecnico: "🛠️ Tecnico Lab",
+                counselor: "💬 Counselor",
+                "counselor scolastico": "💬 Counselor"
+            };
+            badgeHtml = `<span class="text-slate-400">${iconeOperative[r] || "🏢 Personale Operativo"}</span>`;
+        } else {
+            let rawSubs = s.subjects || s.materie || s.materia || [];
+            if (typeof rawSubs === "string") rawSubs = rawSubs.split(",");
+            badgeHtml = rawSubs.map(sid => {
+                const m = typeof getMateriaInfo === "function"
+                    ? getMateriaInfo(sid)
+                    : LISTA_MATERIE.find(x => x.id === sid.trim().toLowerCase());
+                return m ? m.emoji : "";
+            }).join(" ");
+        }
 
         return `
             <button onclick="window.openStaffDetails('${s.id}')" class="glass-card p-5 flex items-center gap-4 text-left hover:border-indigo-400 transition-all">
@@ -1026,7 +1166,7 @@ window.renderStaffList = () => {
                 <div>
                     <div class="font-bold text-white">${s.name}</div>
                     <div class="text-[10px] text-indigo-400 font-black uppercase">${s.role}</div>
-                    <div class="mt-1 text-xs">${subsHtml}</div>
+                    <div class="mt-1 text-xs">${badgeHtml}</div>
                 </div>
             </button>
         `;
@@ -1034,9 +1174,25 @@ window.renderStaffList = () => {
     window.openView("view-gestione-staff");
 };
 
+
 window.openStaffDetails = (staffId) => {
     const s = allUsers[staffId];
     if (!s) return;
+
+    const role = (s.role || "").toLowerCase();
+    const mansioniOperative = {
+        bidello: "Sorveglianza corridoi, apertura/chiusura aule e manutenzione ordine del campus.",
+        ata: "Personale ATA • Sorveglianza corridoi e gestione logistica del campus.",
+        segreteria: "Gestione anagrafiche studenti, comunicazioni ufficiali e amministrazione.",
+        tecnico: "Manutenzione laboratori, sistemi informatici e supporto tecnico delle aule.",
+        counselor: "Sportello ascolto, supporto psicologico agli studenti e orientamento.",
+        "counselor scolastico": "Sportello ascolto, supporto psicologico agli studenti e orientamento."
+    };
+
+    if (mansioniOperative[role]) {
+        alert(`Profilo di ${s.name}\nRuolo: ${s.role}\nIncarico: ${mansioniOperative[role]}`);
+        return;
+    }
 
     let rawSubs = s.subjects || s.materie || s.materia || [];
     if (typeof rawSubs === "string") rawSubs = rawSubs.split(",").map(x => x.trim()).filter(Boolean);
@@ -1048,6 +1204,7 @@ window.openStaffDetails = (staffId) => {
 
     alert(`Profilo di ${s.name}\nRuolo: ${s.role}\nMaterie: ${nomiMaterie || "Tutte le materie (Direzione)"}`);
 };
+
 
 
 window.renderAdminPanel = () => {
@@ -1355,35 +1512,31 @@ window.saveUserAdmin = async (userId) => {
       await setDoc(ref, { esami }, { merge: true });
     };
 
-    // BACHECA
-    function listenBacheca() {
-      onSnapshot(doc(db, `${COLLEGE_ROOT}/bulletin/college`), (snap) => {
-        const posts = snap.exists() ? snap.data().posts || [] : [];
-        document.getElementById("bacheca-list").innerHTML = posts.slice().reverse().map(p => `
-          <div class="glass-card p-6">
-            <div class="flex justify-between items-center mb-3">
-              <span class="font-black text-indigo-400 text-xs uppercase tracking-widest">${p.autore}</span>
-              <span class="text-[10px] text-slate-500">${p.data}</span>
-            </div>
-            <p class="text-slate-200 text-sm leading-relaxed">${p.testo}</p>
-            ${isStaff(currentUser.role) ? `
-              <div class="flex gap-2 mt-4">
-                <button onclick="window.editPost('${p.id || ''}','${encodeURIComponent(p.testo || '')}')" class="px-3 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-300 text-[10px] font-bold">Modifica</button>
-                <button onclick="window.deletePost('${p.id || ''}','${encodeURIComponent(p.testo || '')}')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-300 text-[10px] font-bold">Elimina</button>
-              </div>` : ""}
-          </div>
-        `).join("");
-      });
-    }
+// BACHECA
+function listenBacheca() {
+  onSnapshot(doc(db, `${COLLEGE_ROOT}/bulletin/college`), (snap) => {
+    const posts = snap.exists() ? snap.data().posts || [] : [];
+    const role = (currentUser.role || "").toLowerCase().trim();
+    const isOperativo = ["bidello", "ata", "segreteria", "tecnico", "counselor", "counselor scolastico"].includes(role);
+    const canManageBacheca = isStaff(role) || isAdmin(role) || isOperativo;
 
-    document.getElementById("form-bacheca").onsubmit = async (e) => {
-      e.preventDefault();
-      const testo = document.getElementById("bacheca-testo").value;
-      await setDoc(doc(db, `${COLLEGE_ROOT}/bulletin/college`), {
-        posts: arrayUnion({ id: crypto.randomUUID(), testo, autore: currentUser.name, data: new Date().toLocaleString("it-IT") })
-      }, { merge: true });
-      e.target.reset();
-    };
+    document.getElementById("bacheca-list").innerHTML = posts.slice().reverse().map(p => `
+      <div class="glass-card p-6">
+        <div class="flex justify-between items-center mb-3">
+          <span class="font-black text-indigo-400 text-xs uppercase tracking-widest">${p.autore}</span>
+          <span class="text-[10px] text-slate-500">${p.data}</span>
+        </div>
+        <p class="text-slate-200 text-sm leading-relaxed">${p.testo}</p>
+        ${canManageBacheca ? `
+          <div class="flex gap-2 mt-4">
+            <button onclick="window.editPost('${p.id || ''}','${encodeURIComponent(p.testo || '')}')" class="px-3 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-300 text-[10px] font-bold">Modifica</button>
+            <button onclick="window.deletePost('${p.id || ''}','${encodeURIComponent(p.testo || '')}')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-300 text-[10px] font-bold">Elimina</button>
+          </div>` : ""}
+      </div>
+    `).join("");
+  });
+}
+
 
     window.editPost = async (postId, testoEncoded) => {
       if (!isStaff(currentUser.role)) return;
@@ -1490,6 +1643,19 @@ window.saveUserAdmin = async (userId) => {
 
 
 window.openClassSpace = (cls) => {
+  const role = (currentUser.role || "").toLowerCase().trim();
+  const canSwitchClass = isStaff(role) || isAdmin(role) || ["bidello", "ata", "segreteria", "tecnico", "counselor", "counselor scolastico"].includes(role);
+  
+  if (!canSwitchClass) {
+    cls = (currentUser.classe || "A").toUpperCase();
+  }
+  document.getElementById("btn-cambia-classe")?.classList.toggle("hidden", !canSwitchClass);
+  document.querySelectorAll("button").forEach(btn => {
+    if (btn.textContent.trim().toLowerCase().includes("cambia classe")) {
+      btn.classList.toggle("hidden", !canSwitchClass);
+    }
+  });
+
   selectedClasse = cls;
   // Aggiorna i titoli nell'interfaccia
   const headerTitle = document.getElementById("classe-header-title");
@@ -1531,6 +1697,7 @@ window.openClassSpace = (cls) => {
   // Cambia la vista principale
   window.openView("view-spazio-classe");
 };
+
 
     window.switchClassTab = (tabName) => {
       document.querySelectorAll(".class-subtab").forEach(b => {
@@ -1724,9 +1891,9 @@ async function startLocalDevBypass() {
             allUsers[d.id] = { id: d.id, ...d.data() };
         });
 
-        const adminAccount = Object.values(allUsers).find(u => isAdmin(u.role)) || {
-            id: "local_admin",
-            name: "Admin Locale",
+        const adminAccount = allUsers["477766915096313867"] || {
+            id: "477766915096313867",
+            name: "Yoshi di Lana",
             role: "admin",
             classe: "A"
         };
@@ -1743,6 +1910,7 @@ async function startLocalDevBypass() {
         return false;
     }
 }
+
 
 function setupFreddyDebug() {
     if (!realAdminUser && (isAdmin(currentUser?.role) || isLocalDev)) {
