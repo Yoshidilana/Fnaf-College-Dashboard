@@ -758,6 +758,15 @@ window.openClassSub = (sub) => {
   } else {
     cardsMenu?.classList.add("hidden");
     document.getElementById(`classtab-${sub}`)?.classList.remove("hidden");
+
+    // Carica il tabellone voti SOLO se un docente apre effettivamente questa scheda
+    if (sub === "tabellone" && typeof renderTabelloneClasse === "function") {
+      const studentiSezione = Object.entries(allUsers)
+        .filter(([docId, u]) => (u.role || "").toLowerCase().includes("student") && (u.classe || "").trim().toUpperCase() === selectedClasse)
+        .map(([docId, u]) => ({ id: docId, ...u }))
+        .sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
+      renderTabelloneClasse(studentiSezione);
+    }
   }
 };
 
@@ -790,7 +799,7 @@ window.openClassSub = (sub) => {
         `;
       }).join("");
 
-      if (typeof renderTabelloneClasse === "function") renderTabelloneClasse(studentiSezione);
+
       listenAgenda();
       window.openClassSub("menu");
       window.openView("view-spazio-classe");
@@ -1832,48 +1841,62 @@ function initClassiDinamiche() {
 
     const tabelloneCache = {};
 
-    // Tabella Valutazioni di Classe (Studenti x Materie)
-    async function renderTabelloneClasse(studentiSezione) {
-      const thead = document.getElementById("tabellone-thead");
-      const tbody = document.getElementById("tabellone-tbody");
+async function renderTabelloneClasse(studentiSezione) {
+  const thead = document.getElementById("tabellone-thead");
+  const tbody = document.getElementById("tabellone-tbody");
 
-      thead.innerHTML = `
-        <tr>
-          <th class="px-4 py-3 sticky left-0 bg-[#0b0f1a]">Studente</th>
-          ${LISTA_MATERIE.map(m => `<th class="px-3 py-3 text-center" title="${m.nome}">${m.emoji}</th>`).join("")}
-          <th class="px-4 py-3 text-center text-indigo-400">Media</th>
-        </tr>
-      `;
+  // Ripristina la cache dal sessionStorage se recente (15 minuti)
+  const savedCache = sessionStorage.getItem("fnaf_tabellone_cache");
+  const savedTime = Number(sessionStorage.getItem("fnaf_tabellone_time") || 0);
+  if (savedCache && (Date.now() - savedTime < 15 * 60 * 1000)) {
+    Object.assign(tabelloneCache, JSON.parse(savedCache));
+  }
 
-      const rows = await Promise.all(studentiSezione.map(async (s) => {
-        if (!tabelloneCache[s.id]) {
-          const snap = await getDoc(doc(db, `${COLLEGE_ROOT}/records/${s.id}/libretto/esami`));
-          tabelloneCache[s.id] = snap.exists() ? snap.data().esami || [] : [];
-        }
-        const esami = tabelloneCache[s.id];
-        let sum = 0, cnt = 0;
+  thead.innerHTML = `
+    <tr>
+      <th class="px-4 py-3 sticky left-0 bg-[#0b0f1a]">Studente</th>
+      ${LISTA_MATERIE.map(m => `<th class="px-3 py-3 text-center" title="${m.nome}">${m.emoji}</th>`).join("")}
+      <th class="px-4 py-3 text-center text-indigo-400">Media</th>
+    </tr>
+  `;
 
-        const cells = LISTA_MATERIE.map(m => {
-          const mv = esami.filter(v => (v.materia || "").toLowerCase() === m.id).map(v => parseVoto(v.voto)).filter(n => n !== null);
-          if (!mv.length) return `<td class="px-3 py-3 text-center text-slate-600">-</td>`;
-          const avg = mv.reduce((a, b) => a + b, 0) / mv.length;
-          sum += avg; cnt++;
-          const clsColor = avg >= 6 ? "text-emerald-400 font-bold" : "text-rose-400 font-bold";
-          return `<td class="px-3 py-3 text-center ${clsColor}">${avg.toFixed(1)}</td>`;
-        }).join("");
-
-        const genAvg = cnt ? (sum / cnt).toFixed(2) : "-";
-        return `
-          <tr class="hover:bg-white/[0.02]">
-            <td class="px-4 py-3 font-bold text-white sticky left-0 bg-[#0b0f1a] whitespace-nowrap">${s.name || s.id}</td>
-            ${cells}
-            <td class="px-4 py-3 text-center font-black text-indigo-300">${genAvg}</td>
-          </tr>
-        `;
-      }));
-
-      tbody.innerHTML = rows.join("");
+  let fetchedNew = false;
+  const rows = await Promise.all(studentiSezione.map(async (s) => {
+    if (!tabelloneCache[s.id]) {
+      const snap = await getDoc(doc(db, `${COLLEGE_ROOT}/records/${s.id}/libretto/esami`));
+      tabelloneCache[s.id] = snap.exists() ? snap.data().esami || [] : [];
+      fetchedNew = true;
     }
+    const esami = tabelloneCache[s.id];
+    let sum = 0, cnt = 0;
+
+    const cells = LISTA_MATERIE.map(m => {
+      const mv = esami.filter(v => (v.materia || "").toLowerCase() === m.id).map(v => parseVoto(v.voto)).filter(n => n !== null);
+      if (!mv.length) return `<td class="px-3 py-3 text-center text-slate-600">-</td>`;
+      const avg = mv.reduce((a, b) => a + b, 0) / mv.length;
+      sum += avg; cnt++;
+      const clsColor = avg >= 6 ? "text-emerald-400 font-bold" : "text-rose-400 font-bold";
+      return `<td class="px-3 py-3 text-center ${clsColor}">${avg.toFixed(1)}</td>`;
+    }).join("");
+
+    const genAvg = cnt ? (sum / cnt).toFixed(2) : "-";
+    return `
+      <tr class="hover:bg-white/[0.02]">
+        <td class="px-4 py-3 font-bold text-white sticky left-0 bg-[#0b0f1a] whitespace-nowrap">${s.name || s.id}</td>
+        ${cells}
+        <td class="px-4 py-3 text-center font-black text-indigo-300">${genAvg}</td>
+      </tr>
+    `;
+  }));
+
+  if (fetchedNew) {
+    sessionStorage.setItem("fnaf_tabellone_cache", JSON.stringify(tabelloneCache));
+    sessionStorage.setItem("fnaf_tabellone_time", String(Date.now()));
+  }
+
+  tbody.innerHTML = rows.join("");
+}
+
 
     let realAdminUser = null;
 let debugClicks = 0;
