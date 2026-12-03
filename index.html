@@ -1740,6 +1740,21 @@ document.addEventListener("submit", async (e) => {
   }
 });
 
+window.shiftAgendaDate = (days) => {
+    const input = document.getElementById("agenda-date");
+    if (!input) return;
+    const base = input.value ? new Date(input.value + "T12:00:00") : new Date();
+    base.setDate(base.getDate() + days);
+    input.value = base.toISOString().split("T")[0];
+    input.dispatchEvent(new Event("change"));
+};
+
+window.setAgendaToday = () => {
+    const input = document.getElementById("agenda-date");
+    if (!input) return;
+    input.value = new Date().toISOString().split("T")[0];
+    input.dispatchEvent(new Event("change"));
+};
 
 
     window.editFirma = async (cls, iso, firmaId, indexFallback) => {
