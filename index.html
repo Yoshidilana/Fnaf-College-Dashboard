@@ -87,6 +87,21 @@
 
         <main class="flex-1 max-w-7xl w-full mx-auto p-6 md:p-8 space-y-8">
 
+    <!-- EASTER EGG / DEBUG IMPERSONATE (SOLO ADMIN) -->
+<div id="debug-impersonate-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="glass-card p-6 max-w-sm w-full border border-indigo-500/40">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="font-black text-white text-sm tracking-wider uppercase">🧸 Debug: Simula Utente</h3>
+            <button onclick="document.getElementById('debug-impersonate-modal').classList.add('hidden')" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+        <select id="debug-user-select" class="w-full bg-slate-900 border border-white/10 rounded-xl p-2.5 text-sm text-white mb-4"></select>
+        <div class="flex gap-2">
+            <button onclick="window.applyDebugUser()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 rounded-xl text-xs">Simula</button>
+            <button onclick="window.resetDebugUser()" class="bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 font-bold px-3 py-2 rounded-xl text-xs">Ripristina Me</button>
+        </div>
+    </div>
+</div>
+
 <!-- =====================================================
      1. HOME HUB (Dinamica per Staff e Studenti)
 ====================================================== -->
@@ -1688,6 +1703,89 @@ function initClassiDinamiche() {
 
       tbody.innerHTML = rows.join("");
     }
+
+    let realAdminUser = null;
+let debugClicks = 0;
+let debugClickTimer = null;
+
+    const isLocalDev = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+async function startAuthFlow() {
+    if (isLocalDev) {
+        console.warn("🧸 Modalità Localhost attiva: bypass login Discord...");
+        // Autenticazione anonima su Firebase per leggere/scrivere su Firestore
+        await signInAnonymously(auth);
+        await caricaUtentiDaFirestore(); // La tua funzione che popola allUsers da assignments
+
+        // Prende il tuo account admin reale da allUsers (o crea un fallback admin locale)
+        const adminAccount = Object.values(allUsers).find(u => isAdmin(u.role)) || {
+            id: "local_admin",
+            name: "Admin Locale",
+            role: "admin",
+            classe: "A"
+        };
+
+        currentUser = { ...adminAccount };
+        realAdminUser = { ...adminAccount };
+
+        // Nascondi schermata di login e mostra l'app
+        document.getElementById("login-screen")?.classList.add("hidden");
+        document.getElementById("app-container")?.classList.remove("hidden");
+        initApp();
+        return;
+    }
+
+function setupFreddyDebug() {
+    const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+    if (!realAdminUser && (isAdmin(currentUser?.role) || isLocal)) {
+        realAdminUser = { ...currentUser };
+    }
+    if (!realAdminUser && !isLocal) return;
+
+    const trigger = document.getElementById("freddy-nose-trigger") || document.querySelector("header img, header .logo-trigger");
+    if (!trigger || trigger.dataset.debugBound) return;
+
+    trigger.dataset.debugBound = "true";
+    trigger.style.cursor = "pointer";
+    trigger.addEventListener("click", () => {
+        debugClicks++;
+        clearTimeout(debugClickTimer);
+        debugClickTimer = setTimeout(() => { debugClicks = 0; }, 1200);
+
+        if (debugClicks >= 5) {
+            debugClicks = 0;
+            new Audio("https://myinstants.com").play().catch(() => {});
+            window.openDebugModal();
+        }
+    });
+}
+
+window.openDebugModal = () => {
+    if (!realAdminUser) return;
+    const sel = document.getElementById("debug-user-select");
+    const lista = Object.values(allUsers || {}).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    sel.innerHTML = lista.map(u => 
+        `<option value="${u.id}" ${u.id === currentUser.id ? "selected" : ""}>${u.name} (${u.role}${u.classe ? " • " + u.classe : ""})</option>`
+    ).join("");
+    document.getElementById("debug-impersonate-modal").classList.remove("hidden");
+};
+
+window.applyDebugUser = () => {
+    const targetId = document.getElementById("debug-user-select").value;
+    if (!allUsers[targetId]) return;
+    currentUser = { ...allUsers[targetId] };
+    document.getElementById("debug-impersonate-modal").classList.add("hidden");
+    initApp();
+};
+
+window.resetDebugUser = () => {
+    if (!realAdminUser) return;
+    currentUser = { ...realAdminUser };
+    document.getElementById("debug-impersonate-modal").classList.add("hidden");
+    initApp();
+};
+    
   </script>
 </body>
 </html>
