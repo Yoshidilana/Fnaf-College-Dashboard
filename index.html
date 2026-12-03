@@ -743,11 +743,23 @@ window.openClassSub = (sub) => {
       document.getElementById("prof-stud-class").textContent = `Sezione ${(s.classe || selectedClasse).toUpperCase()}`;
       document.getElementById("prof-stud-avatar").src = s.avatar_npc || s.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.name || s.id)}&background=4f46e5&color=fff`;
 
+      // Mostra i pulsanti dei modali (Voto e Nota) solo allo Staff/Admin
+const canEdit = isStaff(currentUser.role) || isAdmin(currentUser.role);
+document.querySelectorAll("[onclick*='openModal'], .staff-voto-button").forEach(btn => {
+  btn.classList.toggle("hidden", !canEdit);
+});
+
       listenLibretto(studId);
       if (typeof listenNote === "function") listenNote(studId);
       window.openStudSub("panoramica");
       window.openView("view-profilo-studente");
     };
+
+    window.openStudentDirect = (studId, subName) => {
+      window.openStudentProfile(studId);
+      window.openStudSub(subName);
+    };
+
 
 
 // --- FUNZIONI DI SUPPORTO RUOLI ---
@@ -755,13 +767,17 @@ function isAdmin(role) {
     return (role || "").toLowerCase() === "admin" || (role || "").toLowerCase() === "preside";
 }
 
-// Ritorna solo le materie che l'utente può gestire
 function getAllowedMaterie() {
     if (isAdmin(currentUser.role)) return LISTA_MATERIE;
-    
-    // Se l'utente ha un array 'subjects' nel suo profilo (es. ["italiano", "storia"])
-    const assignedIds = currentUser.subjects || [];
-    return LISTA_MATERIE.filter(m => assignedIds.includes(m.id));
+
+    let rawSubs = currentUser.subjects || currentUser.materie || currentUser.materia || [];
+    if (typeof rawSubs === "string") rawSubs = rawSubs.split(",").map(s => s.trim()).filter(Boolean);
+
+    const normalized = rawSubs.map(s => s.toLowerCase());
+    return LISTA_MATERIE.filter(m =>
+        normalized.includes(m.id.toLowerCase()) ||
+        normalized.includes(m.nome.toLowerCase())
+    );
 }
 
 // Popola i dropdown con filtri
@@ -806,9 +822,16 @@ function initApp() {
 
     if (!staff && !admin) {
         const myClass = (currentUser.classe || "A").toUpperCase();
+        // Nasconde agli studenti la barra "Gestione Sezione / Cambia Classe" dentro view-spazio-classe
+        document.querySelector("#view-spazio-classe > div:first-child")?.classList.add("hidden");
+        document.querySelector("#view-spazio-classe > div:nth-child(2)")?.classList.add("hidden");
+
         menuItems += `
-            <button onclick="window.openStudentProfile('${currentUser.id}')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📘 Libretto Voti</button>
-            <button onclick="window.openClassSpace('${myClass}'); window.openClassSub('diario');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📅 Diario Classe</button>
+            <div class="pt-4 pb-2 px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-t border-white/5 mt-4">Carriera Studente</div>
+            <button onclick="window.openStudentDirect('${currentUser.id}', 'libretto')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📘 Libretto Voti</button>
+            <button onclick="window.openStudentDirect('${currentUser.id}', 'note')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">⚠️ Provvedimenti</button>
+            <button onclick="window.openStudentDirect('${currentUser.id}', 'esiti')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🎓 Esiti Semestre</button>
+            <button onclick="window.openClassSpace('${myClass}'); window.openClassSub('diario');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📅 Agenda Classe</button>
         `;
     }
 
@@ -1353,20 +1376,6 @@ window.openClassSpace = (cls) => {
   // Cambia la vista principale
   window.openView("view-spazio-classe");
 };
-
-    window.openStudentProfile = (studId) => {
-      selectedStudentId = studId;
-      const s = allUsers[studId];
-      if (!s) return;
-
-      document.getElementById("prof-stud-name").textContent = s.name || s.id;
-      document.getElementById("prof-stud-class").textContent = `Sezione ${(s.classe || selectedClasse).toUpperCase()}`;
-      document.getElementById("prof-stud-avatar").src = s.avatar_npc || s.avatar || `https://ui-avatars.com{encodeURIComponent(s.name || s.id)}&background=4f46e5&color=fff`;
-
-      listenLibretto(studId);
-      if (typeof listenNote === "function") listenNote(studId);
-      window.openView("view-profilo-studente");
-    };
 
     window.switchClassTab = (tabName) => {
       document.querySelectorAll(".class-subtab").forEach(b => {
