@@ -546,7 +546,7 @@ window.onunhandledrejection = (e) => alert("Errore Async: " + (e.reason?.message
     const COLLEGE_ROOT = "artifacts/fnaf-college-portal/public/data";
 
 const LISTA_MATERIE = [
-{ id: "italiano", nome: "Italiano", emoji: "📚" },
+{ id: "italiano", nome: "Italiano", emoji: "🇮🇹" },
 { id: "matematica", nome: "Matematica", emoji: "📐" },
 { id: "scienze", nome: "Scienze", emoji: "🧬" },
 { id: "fisica", nome: "Fisica", emoji: "⚛️" },
@@ -874,6 +874,7 @@ function initApp() {
     populateMaterieDropdowns();
     listenBacheca();
     buildHubClassi();
+    setupFreddyDebug();
     window.openView("view-home");
 }
 
@@ -1711,16 +1712,18 @@ function initClassiDinamiche() {
 let debugClicks = 0;
 let debugClickTimer = null;
 
-    const isLocalDev = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const isLocalDev = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
-async function startAuthFlow() {
-    if (isLocalDev) {
+async function startLocalDevBypass() {
+    if (!isLocalDev) return false;
+    try {
         console.warn("🧸 Modalità Localhost attiva: bypass login Discord...");
-        // Autenticazione anonima su Firebase per leggere/scrivere su Firestore
         await signInAnonymously(auth);
-        await caricaUtentiDaFirestore(); // La tua funzione che popola allUsers da assignments
+        const snap = await getDocs(collection(db, "artifacts", "fnaf-school-bot", "public", "data", "assignments"));
+        snap.forEach(d => {
+            allUsers[d.id] = { id: d.id, ...d.data() };
+        });
 
-        // Prende il tuo account admin reale da allUsers (o crea un fallback admin locale)
         const adminAccount = Object.values(allUsers).find(u => isAdmin(u.role)) || {
             id: "local_admin",
             name: "Admin Locale",
@@ -1731,20 +1734,21 @@ async function startAuthFlow() {
         currentUser = { ...adminAccount };
         realAdminUser = { ...adminAccount };
 
-        // Nascondi schermata di login e mostra l'app
         document.getElementById("login-screen")?.classList.add("hidden");
         document.getElementById("app-container")?.classList.remove("hidden");
         initApp();
-        return;
+        return true;
+    } catch (err) {
+        console.error("Errore bypass locale:", err);
+        return false;
     }
+}
 
 function setupFreddyDebug() {
-    const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-
-    if (!realAdminUser && (isAdmin(currentUser?.role) || isLocal)) {
+    if (!realAdminUser && (isAdmin(currentUser?.role) || isLocalDev)) {
         realAdminUser = { ...currentUser };
     }
-    if (!realAdminUser && !isLocal) return;
+    if (!realAdminUser && !isLocalDev) return;
 
     const trigger = document.getElementById("freddy-nose-trigger") || document.querySelector("header img, header .logo-trigger");
     if (!trigger || trigger.dataset.debugBound) return;
@@ -1788,6 +1792,11 @@ window.resetDebugUser = () => {
     document.getElementById("debug-impersonate-modal").classList.add("hidden");
     initApp();
 };
+
+// Avvia il bypass automatico solo se sei su localhost / 127.0.0.1
+if (isLocalDev) {
+    startLocalDevBypass();
+}
     
   </script>
 </body>
