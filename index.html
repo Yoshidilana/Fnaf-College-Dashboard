@@ -213,98 +213,93 @@
             </div>
           </div>
 
-          <!-- SCHERMATA DEDICATA: DIARIO LEZIONI (LOOK AGENDA MODERNA) -->
+<!-- SCHERMATA DEDICATA: DIARIO LEZIONI (STILE FAZBEAR CLASSROOM) -->
           <div id="classtab-diario" class="class-subcontent hidden space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <button onclick="window.openClassSub('menu')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-300 transition-all flex items-center gap-2">
-                ⬅ Torna a Gestione Classe
-              </button>
-              <div class="flex items-center gap-2">
-                <span class="px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[11px] font-black text-indigo-300 uppercase tracking-wider">
-                  📅 Agenda Accademica
-                </span>
-              </div>
-            </div>
 
-            <!-- HEADER AGENDA CON NAVIGAZIONE DATA -->
-            <div class="glass-card p-6 border border-white/10 bg-gradient-to-br from-slate-900/90 via-[#0f1629] to-indigo-950/30 space-y-6">
-              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/10">
-                <div class="flex items-center gap-4">
-                  <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-2xl shadow-lg shadow-indigo-500/10">
+            <!-- HEADER SUPERIORE STILE REGISTRO ELETTRONICO -->
+            <div class="glass-card p-5 border border-white/10 bg-gradient-to-r from-slate-900 via-[#0f1629] to-indigo-950/30">
+              <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+
+                <!-- SINISTRA: DATA + SEMESTRE + CLASSE + PULSANTI HUB/CAMBIA -->
+                <div class="flex flex-wrap items-center gap-4">
+                  <div class="w-14 h-14 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-3xl shadow-lg shadow-indigo-500/10">
                     🗓️
                   </div>
-                  <div>
+
+                  <div class="pr-4 border-r border-white/10">
+                    <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Agenda Classe</div>
+                    <div class="flex items-center gap-2 mt-0.5">
+                      <span id="agenda-date-display" class="text-2xl font-black text-white tracking-tight">--/--/----</span>
+                      <input type="date" id="agenda-date" class="bg-slate-950/80 border border-white/15 rounded-lg px-2 py-1 text-white text-xs font-bold cursor-pointer" title="Scegli data dal calendario" />
+                    </div>
+                  </div>
+
+                  <div class="space-y-1.5">
                     <div class="flex items-center gap-2">
-                      <span class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Diario di Classe</span>
+                      <span id="agenda-semestre-badge" class="text-[10px] font-black text-rose-400 uppercase tracking-widest">1° SEMESTRE</span>
                       <span class="text-slate-600">•</span>
-                      <span id="agenda-classe" class="text-[11px] font-black text-emerald-400 uppercase tracking-wider">Sezione -</span>
+                      <span id="agenda-aa-badge" class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">A.A. 2026/2027</span>
                     </div>
-                    <h3 class="text-xl font-black text-white tracking-tight mt-0.5">Registro Lezioni & Attività</h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span id="agenda-classe" class="text-xl font-black text-white uppercase tracking-tight mr-1">Sezione A</span>
+                      <button type="button" id="btn-agenda-hub" onclick="window.openClassSub('menu')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[10px] font-black uppercase tracking-wider transition-all">
+                        ⬅ Hub
+                      </button>
+                      <button type="button" id="btn-agenda-cambia" onclick="window.openView('view-hub-classi')" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-[10px] font-black uppercase tracking-wider transition-all">
+                        🔄 Cambia Classe
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                <!-- CONTROLLI DATA + FIRMA -->
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <div class="flex items-center bg-slate-950/80 border border-white/10 rounded-xl p-1">
-                    <button type="button" onclick="window.shiftAgendaDate(-1)" title="Giorno precedente" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-300 text-xs font-black transition-all">◀</button>
-                    <input type="date" id="agenda-date" class="bg-transparent border-0 px-2.5 py-1 text-white text-xs font-bold focus:outline-none" />
-                    <button type="button" onclick="window.shiftAgendaDate(1)" title="Giorno successivo" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-300 text-xs font-black transition-all">▶</button>
+                <!-- DESTRA: NAVIGAZIONE MESI (⏮️⏭️), SETTIMANE (⏪⏩), GIORNI (◀▶) + FIRMA -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <!-- Mesi -->
+                  <div class="flex items-center bg-slate-950/80 border border-white/10 rounded-xl p-1" title="Naviga per Mese">
+                    <button type="button" onclick="window.shiftAgendaMonth(-1)" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-black text-slate-300 transition-all" title="Mese precedente">⏮️</button>
+                    <span class="px-1.5 text-[9px] font-black uppercase text-slate-500">Mese</span>
+                    <button type="button" onclick="window.shiftAgendaMonth(1)" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-black text-slate-300 transition-all" title="Mese successivo">⏭️</button>
                   </div>
-                  <button type="button" onclick="window.setAgendaToday()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 transition-all">
-                    Oggi
+
+                  <!-- Settimane -->
+                  <div class="flex items-center bg-slate-950/80 border border-white/10 rounded-xl p-1" title="Naviga per Settimana">
+                    <button type="button" onclick="window.shiftAgendaDate(-7)" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-black text-slate-300 transition-all" title="Settimana precedente">⏪</button>
+                    <span class="px-1.5 text-[9px] font-black uppercase text-slate-500">Sett.</span>
+                    <button type="button" onclick="window.shiftAgendaDate(7)" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-black text-slate-300 transition-all" title="Settimana successiva">⏩</button>
+                  </div>
+
+                  <!-- Giorni -->
+                  <div class="flex items-center bg-slate-950/80 border border-white/10 rounded-xl p-1" title="Naviga per Giorno">
+                    <button type="button" onclick="window.shiftAgendaDate(-1)" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-black text-slate-300 transition-all" title="Giorno precedente">◀</button>
+                    <button type="button" onclick="window.setAgendaToday()" class="px-2.5 py-1 rounded-lg hover:bg-white/10 text-[10px] font-black uppercase text-indigo-300 transition-all">Oggi</button>
+                    <button type="button" onclick="window.shiftAgendaDate(1)" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-black text-slate-300 transition-all" title="Giorno successivo">▶</button>
+                  </div>
+
+                  <!-- Pulsante + Firma -->
+                  <button type="button" onclick="window.openModal('form-firma-college')" class="hidden staff-firma-button bg-rose-600 hover:bg-rose-500 px-4 py-2.5 rounded-xl text-xs font-black text-white uppercase tracking-wider shadow-lg shadow-rose-600/20 transition-all">
+                    + Firma
                   </button>
-                  <button type="button" onclick="window.openModal('form-firma-college')" class="hidden staff-firma-button bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-xl text-xs font-black text-white uppercase tracking-wider shadow-lg shadow-indigo-600/20 transition-all">
-                    + Firma Lezione
-                  </button>
-                </div>
-              </div>
-
-              <!-- GRIGLIA PRINCIPALE: TIMELINE LEZIONI + PANNELLO LATERALE -->
-              <div class="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6 items-start">
-                <!-- COLONNA SINISTRA: TIMELINE GIORNALIERA -->
-                <div class="space-y-3">
-                  <div class="flex items-center justify-between px-1">
-                    <span class="text-[11px] font-black uppercase tracking-widest text-slate-400">Cronologia Firme del Giorno</span>
-                    <span id="agenda-count" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 font-bold">0 lezioni</span>
-                  </div>
-
-                  <!-- CONTENITORE LEZIONI (Mantiene l'ID originale agenda-list) -->
-                  <div id="agenda-list" class="space-y-3 relative"></div>
                 </div>
 
-                <!-- COLONNA DESTRA: SCHEDA OPERATIVA LATERALE -->
-                <aside class="space-y-4">
-                  <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-5 space-y-4">
-                    <div class="flex items-center gap-2.5">
-                      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                      <h4 class="text-xs font-black uppercase tracking-wider text-white">Dettaglio Giornaliero</h4>
-                    </div>
-                    <p class="text-xs leading-relaxed text-slate-400">
-                      Consulta le firme registrate dai docenti, gli argomenti spiegati in aula e le eventuali attività programmate per questa data.
-                    </p>
-                    <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/10">
-                      <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                        <div class="text-[9px] font-black uppercase text-slate-500">Periodo</div>
-                        <div class="text-xs font-bold text-indigo-300 mt-0.5">A.A. 2026/27</div>
-                      </div>
-                      <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                        <div class="text-[9px] font-black uppercase text-slate-500">Stato</div>
-                        <div class="text-xs font-bold text-emerald-400 mt-0.5">Sincronizzato</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="rounded-2xl bg-indigo-500/5 border border-indigo-500/15 p-4 flex items-start gap-3">
-                    <span class="text-lg">💡</span>
-                    <p class="text-[11px] leading-relaxed text-slate-300">
-                      Usa le frecce <strong class="text-white">◀ ▶</strong> accanto alla data per sfogliare rapidamente i giorni dell'agenda come un registro cartaceo.
-                    </p>
-                  </div>
-                </aside>
               </div>
             </div>
+
+            <!-- CORPO PRINCIPALE: LEZIONI REGISTRATE (A TUTTA LARGHEZZA, SENZA COMPITI E SENZA LOG VOTI) -->
+            <div class="glass-card p-6 border border-white/10 space-y-4">
+              <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-lg">📚</span>
+                  <h3 class="text-xs font-black uppercase tracking-widest text-white">Lezioni Registrate</h3>
+                </div>
+                <span id="agenda-count" class="text-[11px] px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 font-bold">0 lezioni</span>
+              </div>
+
+              <div id="agenda-list" class="space-y-3"></div>
+            </div>
+
           </div>
         </section>
+
 
         <!-- =====================================================
              4. PROFILO STUDENTE (Identico al 2° screenshot: Banner + 3 Card + 2 Colonne Log)
@@ -1634,14 +1629,51 @@ function listenBacheca() {
     dateInput.value = new Date().toISOString().split("T")[0];
     dateInput.onchange = listenAgenda;
 
+// Calcola Anno Accademico (es. 2026_2027) e Semestre dalla data ISO (YYYY-MM-DD)
+function getAcademicPeriod(isoDate) {
+  const d = isoDate ? new Date(isoDate + "T12:00:00") : new Date();
+  const year = d.getFullYear();
+  const month = d.getMonth() + 1;
+  const startYear = month >= 9 ? year : year - 1;
+  const endYear = startYear + 1;
+  const semestre = (month >= 9 || month === 1) ? "1° SEMESTRE" : "2° SEMESTRE";
+
+  return {
+    key: `${startYear}_${endYear}`,       // es. "2026_2027"
+    label: `A.A. ${startYear}/${endYear}`, // es. "A.A. 2026/2027"
+    semestre,
+    formattedDate: d.toLocaleDateString("it-IT")
+  };
+}
+
 function listenAgenda() {
   if (unsubAgenda) unsubAgenda();
-  const iso = dateInput.value;
+  const inputEl = document.getElementById("agenda-date");
+  const iso = (inputEl && inputEl.value) ? inputEl.value : new Date().toISOString().split("T")[0];
   const cls = selectedClasse || "A";
-  const role = (currentUser.role || "").toLowerCase().trim();
-  const canEditFirma = isStaff(role) || isAdmin(role);
+  const period = getAcademicPeriod(iso);
 
-  unsubAgenda = onSnapshot(doc(db, `${COLLEGE_ROOT}/agendas_college/${cls}_${iso}`), (snap) => {
+  const role = (currentUser.role || "").toLowerCase().trim();
+  const isDocenteOAdmin = isStaff(role) || isAdmin(role);
+  const isOperativo = ["bidello", "ata", "segreteria", "tecnico", "counselor", "counselor scolastico"].includes(role);
+  const isStaffAll = isDocenteOAdmin || isOperativo;
+
+  // Aggiorna intestazione stile Fazbear Classroom
+  const dateDisplay = document.getElementById("agenda-date-display");
+  if (dateDisplay) dateDisplay.textContent = period.formattedDate;
+  const semBadge = document.getElementById("agenda-semestre-badge");
+  if (semBadge) semBadge.textContent = period.semestre;
+  const aaBadge = document.getElementById("agenda-aa-badge");
+  if (aaBadge) aaBadge.textContent = period.label;
+  document.getElementById("agenda-classe").textContent = `Sezione ${cls}`;
+
+  // Nasconde "Hub" e "Cambia Classe" agli studenti; "+ Firma" solo a Docenti/Admin
+  document.getElementById("btn-agenda-hub")?.classList.toggle("hidden", !isStaffAll);
+  document.getElementById("btn-agenda-cambia")?.classList.toggle("hidden", !isStaffAll);
+  document.querySelectorAll(".staff-firma-button").forEach(b => b.classList.toggle("hidden", !isDocenteOAdmin));
+
+  // Documento separato per Anno Accademico: agendas_college/2026_2027_A_2026-12-03
+  unsubAgenda = onSnapshot(doc(db, `${COLLEGE_ROOT}/agendas_college/${period.key}_${cls}_${iso}`), (snap) => {
     const rawFirme = snap.exists() ? snap.data().firme || [] : [];
     
     // Mantiene l'indice originale per editFirma/deleteFirma ma ordina visivamente per fascia oraria
@@ -1650,7 +1682,6 @@ function listenAgenda() {
       .sort((a, b) => (a.fascia || "").localeCompare(b.fascia || ""));
 
     document.getElementById("agenda-count").textContent = `${firme.length} ${firme.length === 1 ? "lezione" : "lezioni"}`;
-    document.getElementById("agenda-classe").textContent = `Sezione ${cls}`;
 
     const listEl = document.getElementById("agenda-list");
     if (!firme.length) {
@@ -1658,7 +1689,7 @@ function listenAgenda() {
         <div class="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-10 text-center space-y-2">
           <div class="text-3xl">📭</div>
           <div class="text-sm font-black text-slate-300">Nessuna lezione registrata</div>
-          <p class="text-xs text-slate-500">Non risultano ancora firme per la <strong class="text-slate-400">Sezione ${cls}</strong> in questa data.</p>
+          <p class="text-xs text-slate-500">Sezione ${cls} • ${period.formattedDate} (${period.label})</p>
         </div>
       `;
       return;
@@ -1698,7 +1729,7 @@ function listenAgenda() {
             </div>
 
             <!-- AZIONI STAFF -->
-            ${canEditFirma ? `
+            ${isDocenteOAdmin ? `
               <div class="flex sm:flex-col gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5">
                 <button onclick="window.editFirma('${cls}','${iso}','${f.id || ''}',${f._origIndex})" class="px-3 py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 text-indigo-300 text-[10px] font-black uppercase tracking-wider transition-all">
                   ✏️ Modifica
@@ -1721,6 +1752,7 @@ document.addEventListener("submit", async (e) => {
 
     const iso = document.getElementById("agenda-date").value;
     const cls = selectedClasse || "A";
+    const period = getAcademicPeriod(iso);
     const argomentoInput = document.getElementById("firma-argomento");
 
     const firma = {
@@ -1731,7 +1763,7 @@ document.addEventListener("submit", async (e) => {
       docente: currentUser.name
     };
 
-    await setDoc(doc(db, `${COLLEGE_ROOT}/agendas_college/${cls}_${iso}`), {
+    await setDoc(doc(db, `${COLLEGE_ROOT}/agendas_college/${period.key}_${cls}_${iso}`), {
       firme: arrayUnion(firma)
     }, { merge: true });
 
@@ -1741,50 +1773,64 @@ document.addEventListener("submit", async (e) => {
 });
 
 window.shiftAgendaDate = (days) => {
-    const input = document.getElementById("agenda-date");
-    if (!input) return;
-    const base = input.value ? new Date(input.value + "T12:00:00") : new Date();
-    base.setDate(base.getDate() + days);
-    input.value = base.toISOString().split("T")[0];
-    input.dispatchEvent(new Event("change"));
+  const input = document.getElementById("agenda-date");
+  if (!input) return;
+  const base = input.value ? new Date(input.value + "T12:00:00") : new Date();
+  base.setDate(base.getDate() + days);
+  input.value = base.toISOString().split("T")[0];
+  input.dispatchEvent(new Event("change"));
+};
+
+window.shiftAgendaMonth = (months) => {
+  const input = document.getElementById("agenda-date");
+  if (!input) return;
+  const base = input.value ? new Date(input.value + "T12:00:00") : new Date();
+  base.setMonth(base.getMonth() + months);
+  input.value = base.toISOString().split("T")[0];
+  input.dispatchEvent(new Event("change"));
 };
 
 window.setAgendaToday = () => {
-    const input = document.getElementById("agenda-date");
-    if (!input) return;
-    input.value = new Date().toISOString().split("T")[0];
-    input.dispatchEvent(new Event("change"));
+  const input = document.getElementById("agenda-date");
+  if (!input) return;
+  input.value = new Date().toISOString().split("T")[0];
+  input.dispatchEvent(new Event("change"));
 };
 
 
-    window.editFirma = async (cls, iso, firmaId, indexFallback) => {
-      if (!isStaff(currentUser.role)) return;
-      const ref = doc(db, `${COLLEGE_ROOT}/agendas_college/${cls}_${iso}`);
-      const snap = await getDoc(ref);
-      const firme = snap.exists() ? snap.data().firme || [] : [];
-      const index = firmaId ? firme.findIndex(f => f.id === firmaId) : Number(indexFallback);
-      if (index < 0 || !firme[index]) return alert("Firma non trovata.");
-      const fascia = prompt("Fascia oraria:", firme[index].fascia);
-      if (fascia === null) return;
-      const materia = prompt("Materia:", firme[index].materia);
-      if (materia === null) return;
-      const argomento = prompt("Argomento:", firme[index].argomento);
-      if (argomento === null) return;
-      firme[index] = { ...firme[index], id: firme[index].id || crypto.randomUUID(), fascia, materia, argomento };
-      await setDoc(ref, { firme }, { merge: true });
-    };
 
-    window.deleteFirma = async (cls, iso, firmaId, indexFallback) => {
-      if (!isStaff(currentUser.role)) return;
-      if (!confirm("Eliminare questa firma di lezione?")) return;
-      const ref = doc(db, `${COLLEGE_ROOT}/agendas_college/${cls}_${iso}`);
-      const snap = await getDoc(ref);
-      const firme = snap.exists() ? snap.data().firme || [] : [];
-      const index = firmaId ? firme.findIndex(f => f.id === firmaId) : Number(indexFallback);
-      if (index < 0) return alert("Firma non trovata.");
-      firme.splice(index, 1);
-      await setDoc(ref, { firme }, { merge: true });
-    };
+ window.editFirma = async (cls, iso, id, idx) => {
+  const period = getAcademicPeriod(iso);
+  const ref = doc(db, `${COLLEGE_ROOT}/agendas_college/${period.key}_${cls}_${iso}`);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return alert("Firma non trovata.");
+
+  const firme = snap.data().firme || [];
+  const targetIdx = id ? firme.findIndex(x => x.id === id) : idx;
+  if (targetIdx < 0 || !firme[targetIdx]) return alert("Firma non trovata.");
+
+  const nuovoArg = prompt("Modifica argomento lezione:", firme[targetIdx].argomento || "");
+  if (nuovoArg === null) return;
+
+  firme[targetIdx].argomento = nuovoArg.trim();
+  await setDoc(ref, { firme }, { merge: true });
+};
+
+window.deleteFirma = async (cls, iso, id, idx) => {
+  if (!confirm("Eliminare questa firma dall'agenda?")) return;
+  const period = getAcademicPeriod(iso);
+  const ref = doc(db, `${COLLEGE_ROOT}/agendas_college/${period.key}_${cls}_${iso}`);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return alert("Firma non trovata.");
+
+  const firme = snap.data().firme || [];
+  const targetIdx = id ? firme.findIndex(x => x.id === id) : idx;
+  if (targetIdx < 0 || !firme[targetIdx]) return alert("Firma non trovata.");
+
+  firme.splice(targetIdx, 1);
+  await setDoc(ref, { firme }, { merge: true });
+};
+
 
 
 window.openClassSpace = (cls) => {
