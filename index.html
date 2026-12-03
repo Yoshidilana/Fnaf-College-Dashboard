@@ -2091,16 +2091,25 @@ async function startLocalDevBypass() {
     try {
         console.warn("🧸 Modalità Localhost attiva: bypass login Discord...");
         await signInAnonymously(auth);
-        const snap = await getDocs(collection(db, "artifacts", "fnaf-school-bot", "public", "data", "assignments"));
-        snap.forEach(d => {
-            allUsers[d.id] = { id: d.id, ...d.data() };
-        });
+
+        const cachedUsers = sessionStorage.getItem("fazbear_college_users");
+        const cachedTs = Number(sessionStorage.getItem("fazbear_college_users_ts") || 0);
+        if (cachedUsers && Date.now() - cachedTs < 10 * 60 * 1000) {
+            allUsers = JSON.parse(cachedUsers);
+        } else {
+            const snap = await getDocs(collection(db, "artifacts", "fnaf-school-bot", "public", "data", "assignments"));
+            snap.forEach(d => {
+                allUsers[d.id] = { id: d.id, ...d.data() };
+            });
+            sessionStorage.setItem("fazbear_college_users", JSON.stringify(allUsers));
+            sessionStorage.setItem("fazbear_college_users_ts", String(Date.now()));
+        }
 
         const adminAccount = allUsers["477766915096313867"] || {
             id: "477766915096313867",
             name: "Yoshi di Lana",
             role: "admin",
-            classe: "A"
+            classe: ""
         };
 
         currentUser = { ...adminAccount };
