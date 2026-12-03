@@ -523,6 +523,9 @@
 
   <!-- FIREBASE & LOGIC -->
   <script type="module">
+    window.onerror = (msg, url, line) => alert("Errore JS riga " + line + ": " + msg);
+window.onunhandledrejection = (e) => alert("Errore Async: " + (e.reason?.message || e.reason));
+    
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
     import { initializeFirestore, persistentLocalCache, doc, getDoc, setDoc, onSnapshot, collection, getDocs, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
