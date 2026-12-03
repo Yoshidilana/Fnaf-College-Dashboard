@@ -874,22 +874,59 @@ window.renderStaffList = () => {
 
 window.renderAdminPanel = () => {
     const tbody = document.getElementById("admin-users-tbody");
-    tbody.innerHTML = Object.entries(allUsers).sort((a,b) => a[1].name.localeCompare(b[1].name)).map(([id, u]) => `
-        <tr>
-            <td class="px-4 py-3 font-bold text-white">${u.name} <br> <span class="text-[10px] text-slate-500 font-mono">${id}</span></td>
-            <td class="px-4 py-3">
-                <input type="text" id="role-${id}" value="${u.role || 'student'}" class="bg-slate-900 border border-white/10 rounded px-2 py-1 w-full text-xs text-indigo-300">
-            </td>
-            <td class="px-4 py-3">
-                <input type="text" id="subs-${id}" value="${(u.subjects || []).join(', ')}" placeholder="es: italiano, storia" class="bg-slate-900 border border-white/10 rounded px-2 py-1 w-full text-xs">
-            </td>
-            <td class="px-4 py-3 text-right">
-                <button onclick="window.saveUserAdmin('${id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded text-[10px] font-black uppercase">Salva</button>
-            </td>
-        </tr>
-    `).join("");
+    tbody.innerHTML = Object.entries(allUsers)
+        .sort((a, b) => (a[1].name || "").localeCompare(b[1].name || ""))
+        .map(([id, u]) => {
+            const roleRaw = u.role || "Studente";
+            const isStud = roleRaw.toLowerCase().includes("student");
+            
+            // Legge le materie da qualsiasi campo usato nel DB (subjects, materie o materia)
+            let rawSubs = u.subjects || u.materie || u.materia || [];
+            if (typeof rawSubs === "string") rawSubs = rawSubs.split(",").map(s => s.trim()).filter(Boolean);
+
+            const subsBadges = isStud
+                ? `<span class="text-slate-600 italic text-[11px]">Nessuna (Studente)</span>`
+                : (rawSubs.length > 0
+                    ? rawSubs.map(sid => {
+                        const m = LISTA_MATERIE.find(x => x.id === sid.toLowerCase() || x.nome.toLowerCase() === sid.toLowerCase());
+                        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold mr-1 mb-1">${m ? m.emoji + ' ' + m.nome : sid}</span>`;
+                    }).join("")
+                    : `<span class="text-amber-400/70 italic text-[11px]">Da assegnare</span>`);
+
+            const roleBadgeColor = isAdmin(roleRaw)
+                ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+                : (isStaff(roleRaw) ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : "bg-slate-800 text-slate-300 border-white/10");
+
+            return `
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                    <td class="px-4 py-3.5">
+                        <div class="flex items-center gap-3">
+                            <img src="${u.avatar_npc || u.avatar || `https://ui-avatars.com{encodeURIComponent(u.name || 'U')}`}" class="w-9 h-9 rounded-xl object-cover bg-slate-800 border border-white/10" />
+                            <div>
+                                <div class="font-bold text-white text-sm">${u.name || "Utente"}</div>
+                                <div class="text-[10px] text-slate-500 font-mono">${id}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <span class="px-2.5 py-1 rounded-lg border text-[11px] font-black uppercase tracking-wider ${roleBadgeColor}">
+                            ${roleRaw}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <div class="flex flex-wrap items-center">${subsBadges}</div>
+                    </td>
+                    <td class="px-4 py-3.5 text-right">
+                        <button onclick="window.openEditUserModal('${id}')" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-indigo-600 text-slate-300 hover:text-white text-[11px] font-bold transition">
+                            Modifica
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
     window.openView("view-pannello-admin");
 };
+
 
 window.saveUserAdmin = async (userId) => {
     const newRole = document.getElementById(`role-${userId}`).value.trim();
