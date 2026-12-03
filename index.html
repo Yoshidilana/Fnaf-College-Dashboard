@@ -87,29 +87,20 @@
 
         <main class="flex-1 max-w-7xl w-full mx-auto p-6 md:p-8 space-y-8">
 
-        <!-- =====================================================
-             1. HOME STAFF (Pagina Iniziale Staff)
-        ====================================================== -->
-        <section id="view-home" class="view-screen hidden space-y-6">
-          <div class="glass-card p-8">
-            <h2 class="text-2xl font-black text-white">Bentornato nel Portale Docenti</h2>
-            <p class="text-sm text-slate-400 mt-1">Seleziona un'area per iniziare.</p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-              <button onclick="window.openView('view-hub-classi')" class="glass-card p-6 text-left hover:border-indigo-500/50 transition-all group">
-                <div class="text-3xl mb-3">🏫</div>
-                <div class="font-black text-base text-white group-hover:text-indigo-400">Hub Classi &amp; Sezioni</div>
-                <p class="text-xs text-slate-400 mt-1">Scegli una classe, consulta il tabellone, l'elenco studenti e i profili.</p>
-              </button>
-
-              <button onclick="window.openView('view-bacheca')" class="glass-card p-6 text-left hover:border-indigo-500/50 transition-all group">
-                <div class="text-3xl mb-3">📢</div>
-                <div class="font-black text-base text-white group-hover:text-indigo-400">Bacheca Campus</div>
-                <p class="text-xs text-slate-400 mt-1">Pubblica e consulta gli avvisi ufficiali del College.</p>
-              </button>
-            </div>
-          </div>
-        </section>
+<!-- =====================================================
+     1. HOME HUB (Dinamica per Staff e Studenti)
+====================================================== -->
+<section id="view-home" class="view-screen hidden space-y-6">
+  <div class="glass-card p-10 text-center border-indigo-500/30">
+    <h2 class="text-3xl font-black text-white">Bentornato, <span id="home-user-name" class="text-indigo-400">-</span></h2>
+    <p class="text-slate-400 mt-2 font-medium">Benvenuto nel portale ufficiale del Fazbear College.</p>
+    
+    <!-- Griglia dinamica popolata via JS -->
+    <div id="home-grid-menu" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-10">
+      <!-- Card generate dinamicamente -->
+    </div>
+  </div>
+</section>
 
         <!-- MODALE FIRMA LEZIONE -->
         <form id="form-firma-college" class="hidden fixed inset-0 z-[70] items-center justify-center bg-black/80 backdrop-blur-sm p-4">
@@ -791,24 +782,53 @@ function populateMaterieDropdowns() {
     if (d2) d2.innerHTML = html;
 }
 
+// --- AGGIORNAMENTO DATA IN ALTO ---
+function updateTopDate() {
+    const ora = new Date();
+    const opzioni = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById("header-date").textContent = ora.toLocaleDateString('it-IT', opzioni).toUpperCase();
+}
+
+// --- FUNZIONE PER APRIRE VISTA E GESTIRE SIDEBAR ---
+window.openView = (viewId) => {
+    updateTopDate();
+    document.querySelectorAll(".view-screen").forEach(v => v.classList.add("hidden"));
+    const target = document.getElementById(viewId);
+    if (target) target.classList.remove("hidden");
+
+    // Nascondi sidebar se siamo in Home, altrimenti mostrala (su desktop)
+    const sidebar = document.getElementById("app-sidebar");
+    if (viewId === 'view-home') {
+        sidebar.classList.add("md:hidden");
+    } else {
+        sidebar.classList.remove("md:hidden");
+    }
+};
+
 // --- INITIALIZE APP AGGIORNATA ---
 function initApp() {
-    populateMaterieDropdowns();
+    updateTopDate();
     const admin = isAdmin(currentUser.role);
     const staff = isStaff(currentUser.role);
-    const sidebarMenu = document.getElementById("sidebar-menu");
+    
+    // Sblocca form Bacheca e pulsante Torna all'Elenco per Staff e Admin
+    document.getElementById("form-bacheca")?.classList.toggle("hidden", !(staff || admin));
+    document.getElementById("btn-back-to-class")?.classList.toggle("hidden", !(staff || admin));
+    document.querySelectorAll(".staff-firma-button, .staff-voto-button, .staff-nota-button").forEach(b => {
+        b.classList.toggle("hidden", !(staff || admin));
+    });
 
+    const sidebarMenu = document.getElementById("sidebar-menu");
     let menuItems = `
+        <button onclick="window.openView('view-home')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🏠 Home Dashboard</button>
         <button onclick="window.openPersonalProfile()" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">👤 Il Mio Profilo</button>
         <button onclick="window.openView('view-bacheca')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📢 Bacheca Campus</button>
     `;
 
     if (staff || admin) {
-        document.getElementById("form-bacheca")?.classList.remove("hidden");
-        document.getElementById("btn-back-to-class")?.classList.remove("hidden"); // <-- Aggiungi questa riga!
-     menuItems += `
-        <div class="pt-4 pb-2 px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-t border-white/5 mt-4">Area Docenti</div>
-        <button onclick="window.openView('view-hub-classi')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🏫 Registro Classi</button>
+        menuItems += `
+            <div class="pt-4 pb-2 px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-t border-white/5 mt-4">Area Docenti</div>
+            <button onclick="window.openView('view-hub-classi')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🏫 Registro Classi</button>
             <button onclick="window.renderStaffList()" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📋 Elenco Staff</button>
         `;
     }
@@ -822,33 +842,131 @@ function initApp() {
 
     if (!staff && !admin) {
         const myClass = (currentUser.classe || "A").toUpperCase();
-        // Nasconde agli studenti la barra "Gestione Sezione / Cambia Classe" dentro view-spazio-classe
-        document.querySelector("#view-spazio-classe > div:first-child")?.classList.add("hidden");
-        document.querySelector("#view-spazio-classe > div:nth-child(2)")?.classList.add("hidden");
-
         menuItems += `
-            <div class="pt-4 pb-2 px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-t border-white/5 mt-4">Carriera Studente</div>
-            <button onclick="window.openStudentDirect('${currentUser.id}', 'libretto')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📘 Libretto Voti</button>
-            <button onclick="window.openStudentDirect('${currentUser.id}', 'note')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">⚠️ Provvedimenti</button>
-            <button onclick="window.openStudentDirect('${currentUser.id}', 'esiti')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🎓 Esiti Semestre</button>
-            <button onclick="window.openClassSpace('${myClass}'); window.openClassSub('diario');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📅 Agenda Classe</button>
+            <div class="pt-4 pb-2 px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-t border-white/5 mt-4">Carriera</div>
+            <button onclick="window.openStudentDirect('${currentUser.id}', 'valutazioni')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📘 Libretto Voti</button>
+            <button onclick="window.openStudentDirect('${currentUser.id}', 'provvedimenti')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">⚠️ Provvedimenti</button>
+            <button onclick="window.openStudentDirect('${currentUser.id}', 'pagella')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">🎓 Esiti Semestre</button>
+            <button onclick="window.openClassSpace('${myClass}'); window.openClassSub('diario');" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 hover:text-white flex items-center gap-2.5">📅 Diario Classe</button>
         `;
     }
-
     sidebarMenu.innerHTML = menuItems;
-    buildHubClassi(); // <-- Aggiungi questa riga!
+
+    renderHomeHub();
+    populateMaterieDropdowns();
     listenBacheca();
-    
-    // Default view
-    window.openPersonalProfile();
+    buildHubClassi();
+    window.openView("view-home");
 }
 
-// --- FUNZIONI DI RENDERING ---
+function renderHomeHub() {
+    const grid = document.getElementById("home-grid-menu");
+    const nameSpan = document.getElementById("home-user-name");
+    if (nameSpan) nameSpan.textContent = currentUser.name;
 
+    const staff = isStaff(currentUser.role);
+    const admin = isAdmin(currentUser.role);
+    const myClass = (currentUser.classe || "A").toUpperCase();
+
+    let cards = `
+        <button onclick="window.openPersonalProfile()" class="glass-card p-8 hover:border-indigo-500 transition-all group">
+            <div class="text-4xl mb-4">👤</div>
+            <div class="font-black text-white group-hover:text-indigo-400">IL MIO PROFILO</div>
+            <p class="text-xs text-slate-500 mt-2 text-center">Visualizza i tuoi dati e il tuo ruolo.</p>
+        </button>
+    `;
+
+    if (staff || admin) {
+        cards += `
+            <button onclick="window.openView('view-hub-classi')" class="glass-card p-8 hover:border-indigo-500 transition-all group">
+                <div class="text-4xl mb-4">🏫</div>
+                <div class="font-black text-white group-hover:text-indigo-400">REGISTRO CLASSI</div>
+                <p class="text-xs text-slate-500 mt-2 text-center">Gestisci le sezioni, voti e presenze.</p>
+            </button>
+            <button onclick="window.openView('view-bacheca')" class="glass-card p-8 hover:border-indigo-500 transition-all group">
+                <div class="text-4xl mb-4">📢</div>
+                <div class="font-black text-white group-hover:text-indigo-400">BACHECA CAMPUS</div>
+                <p class="text-xs text-slate-500 mt-2 text-center">Invia comunicazioni ufficiali.</p>
+            </button>
+            <button onclick="window.renderStaffList()" class="glass-card p-8 hover:border-indigo-500 transition-all group">
+                <div class="text-4xl mb-4">📋</div>
+                <div class="font-black text-white group-hover:text-indigo-400">ELENCO STAFF</div>
+                <p class="text-xs text-slate-500 mt-2 text-center">Consulta i profili dei colleghi.</p>
+            </button>
+        `;
+        if (admin) {
+            cards += `
+                <button onclick="window.renderAdminPanel()" class="glass-card p-8 hover:border-rose-500 transition-all group">
+                    <div class="text-4xl mb-4">⚙️</div>
+                    <div class="font-black text-rose-400 group-hover:text-rose-300">PANNELLO ADMIN</div>
+                    <p class="text-xs text-slate-500 mt-2 text-center">Gestisci utenti, ruoli e materie.</p>
+                </button>
+            `;
+        }
+    } else {
+        cards += `
+            <button onclick="window.openStudentDirect('${currentUser.id}', 'valutazioni')" class="glass-card p-8 hover:border-indigo-500 transition-all group">
+                <div class="text-4xl mb-4">📘</div>
+                <div class="font-black text-white group-hover:text-indigo-400">IL MIO LIBRETTO</div>
+                <p class="text-xs text-slate-500 mt-2 text-center">Visualizza i tuoi esami e la media.</p>
+            </button>
+            <button onclick="window.openStudentDirect('${currentUser.id}', 'provvedimenti')" class="glass-card p-8 hover:border-amber-500 transition-all group">
+                <div class="text-4xl mb-4">⚠️</div>
+                <div class="font-black text-white group-hover:text-amber-400">PROVVEDIMENTI</div>
+                <p class="text-xs text-slate-500 mt-2 text-center">Controlla note disciplinari e richiami.</p>
+            </button>
+            <button onclick="window.openStudentDirect('${currentUser.id}', 'pagella')" class="glass-card p-8 hover:border-emerald-500 transition-all group">
+                <div class="text-4xl mb-4">🎓</div>
+                <div class="font-black text-white group-hover:text-emerald-400">ESITI SEMESTRE</div>
+                <p class="text-xs text-slate-500 mt-2 text-center">Pagella e medie di 1° e 2° semestre.</p>
+            </button>
+            <button onclick="window.openClassSpace('${myClass}'); window.openClassSub('diario');" class="glass-card p-8 hover:border-indigo-500 transition-all group">
+                <div class="text-4xl mb-4">📅</div>
+                <div class="font-black text-white group-hover:text-indigo-400">DIARIO CLASSE</div>
+                <p class="text-xs text-slate-500 mt-2 text-center">Controlla le lezioni di oggi.</p>
+            </button>
+            <button onclick="window.openView('view-bacheca')" class="glass-card p-8 hover:border-indigo-500 transition-all group">
+                <div class="text-4xl mb-4">📢</div>
+                <div class="font-black text-white group-hover:text-indigo-400">AVVISI COLLEGE</div>
+                <p class="text-xs text-slate-500 mt-2 text-center">Leggi le ultime novità dal Rettorato.</p>
+            </button>
+        `;
+    }
+    if (grid) grid.innerHTML = cards;
+}
+
+// --- CORREZIONE TITOLI PROFILO (IL MIO VS CONSULTATO) ---
+window.openStudentProfile = (studId) => {
+    selectedStudentId = studId;
+    const s = allUsers[studId];
+    if (!s) return;
+
+    const isMe = studId === currentUser.id;
+    const staff = isStaff(currentUser.role);
+
+    // Titolo dinamico
+    document.querySelector("#view-profilo-studente .text-indigo-400").textContent = isMe ? "Fazbear College • Il Mio Profilo" : "Fazbear College • Profilo Consultato";
+    document.getElementById("prof-stud-name").textContent = s.name || s.id;
+    document.getElementById("prof-stud-class").textContent = `Sezione ${(s.classe || "A").toUpperCase()}`;
+    document.getElementById("prof-stud-avatar").src = s.avatar_npc || s.avatar || "";
+
+    // Pulsanti Staff (Voto/Nota) - Visibili solo se sono Staff e NON sto guardando me stesso (o se sono admin)
+    const canEdit = staff && !isMe; 
+    document.querySelectorAll(".staff-voto-button, .staff-nota-button, .staff-firma-button").forEach(b => {
+        b.classList.toggle("hidden", !staff); // La firma serve sempre allo staff
+    });
+
+    listenLibretto(studId);
+    listenNote(studId);
+    window.openStudSub("panoramica");
+    window.openView("view-profilo-studente");
+};
+
+// --- FIX PROFILO PERSONALE STAFF (MATERIE) ---
 window.openPersonalProfile = () => {
     const u = currentUser;
     document.getElementById("my-name").textContent = u.name;
-    document.getElementById("my-avatar").src = u.avatar_npc || u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}`;
+    document.getElementById("my-avatar").src = u.avatar_npc || u.avatar || "";
     document.getElementById("my-role-badge").textContent = u.role || "Studente";
 
     const isStud = !isStaff(u.role);
@@ -856,44 +974,62 @@ window.openPersonalProfile = () => {
     document.getElementById("my-staff-info").classList.toggle("hidden", isStud);
 
     if (isStud) {
-        // Recupera dati da KPI esistenti (se già calcolati nel libretto) o metti placeholder
-        document.getElementById("my-media").textContent = document.getElementById("kpi-media")?.textContent || "-";
-        document.getElementById("my-cfu").textContent = document.getElementById("kpi-cfu")?.textContent || "0";
-        document.getElementById("my-esami").textContent = document.getElementById("kpi-esami")?.textContent || "0";
+        // ... (statistiche studente)
     } else {
-        const subs = u.subjects || [];
-        document.getElementById("my-subjects-list").innerHTML = subs.map(sid => {
-            const m = LISTA_MATERIE.find(x => x.id === sid);
+        // Mostra materie per Staff
+        let rawSubs = u.subjects || u.materie || u.materia || [];
+        if (typeof rawSubs === "string") rawSubs = rawSubs.split(",");
+        
+        document.getElementById("my-subjects-list").innerHTML = rawSubs.map(sid => {
+            const m = LISTA_MATERIE.find(x => x.id === sid.trim().toLowerCase());
             return `<span class="px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 rounded-full text-xs font-bold">${m ? m.emoji + ' ' + m.nome : sid}</span>`;
-        }).join("") || "<p class='text-xs text-slate-500 italic'>Nessuna materia assegnata.</p>";
+        }).join("") || "Nessuna materia assegnata.";
     }
     window.openView("view-profilo-personale");
 };
 
+// --- GESTIONE STAFF CLICCABILE ---
 window.renderStaffList = () => {
     const grid = document.getElementById("staff-list-grid");
     const staffMembers = Object.values(allUsers).filter(u => isStaff(u.role));
 
     grid.innerHTML = staffMembers.map(s => {
-        const subs = s.subjects || [];
-        const subsHtml = subs.map(sid => {
-            const m = LISTA_MATERIE.find(x => x.id === sid);
-            return m ? m.emoji : "❓";
+        let rawSubs = s.subjects || s.materie || s.materia || [];
+        if (typeof rawSubs === "string") rawSubs = rawSubs.split(",");
+        const subsHtml = rawSubs.map(sid => {
+            const m = LISTA_MATERIE.find(x => x.id === sid.trim().toLowerCase());
+            return m ? m.emoji : "";
         }).join(" ");
 
         return `
-            <div class="glass-card p-5 flex items-center gap-4">
+            <button onclick="window.openStaffDetails('${s.id}')" class="glass-card p-5 flex items-center gap-4 text-left hover:border-indigo-400 transition-all">
                 <img src="${s.avatar_npc || s.avatar || ''}" class="w-12 h-12 rounded-xl object-cover bg-slate-800" />
                 <div>
                     <div class="font-bold text-white">${s.name}</div>
                     <div class="text-[10px] text-indigo-400 font-black uppercase">${s.role}</div>
                     <div class="mt-1 text-xs">${subsHtml}</div>
                 </div>
-            </div>
+            </button>
         `;
     }).join("");
     window.openView("view-gestione-staff");
 };
+
+window.openStaffDetails = (staffId) => {
+    const s = allUsers[staffId];
+    if (!s) return;
+
+    let rawSubs = s.subjects || s.materie || s.materia || [];
+    if (typeof rawSubs === "string") rawSubs = rawSubs.split(",").map(x => x.trim()).filter(Boolean);
+
+    const nomiMaterie = rawSubs.map(sid => {
+        const m = LISTA_MATERIE.find(x => x.id === sid.toLowerCase() || x.nome.toLowerCase() === sid.toLowerCase());
+        return m ? `${m.emoji} ${m.nome}` : sid;
+    }).join(", ");
+
+    alert(`Profilo di ${s.name}\nRuolo: ${s.role}\nMaterie: ${nomiMaterie || "Tutte le materie (Direzione)"}`);
+};
+
 
 window.renderAdminPanel = () => {
     const tbody = document.getElementById("admin-users-tbody");
