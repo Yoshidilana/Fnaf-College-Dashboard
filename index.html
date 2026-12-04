@@ -122,11 +122,29 @@
     .agenda-lesson-card .agenda-subject { padding: .5rem .85rem; font-size: .9rem; }
     .agenda-lesson-card .agenda-topic { font-size: 1rem; line-height: 1.7; }
     .agenda-lesson-card .agenda-teacher { font-size: .8rem; }
+    #classtab-diario:not(.hidden) {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 10.5rem);
+      gap: 1.5rem;
+    }
+    #classtab-diario:not(.hidden) > * + * { margin-top: 0; }
+    #classtab-diario .agenda-hero { padding: 2.5rem; }
+    #classtab-diario .agenda-lessons-panel { flex: 1; min-height: 58vh; }
+    #classtab-diario #agenda-list { min-height: 46vh; }
+    #classtab-diario .agenda-empty { min-height: 44vh; display: flex; flex-direction: column; justify-content: center; }
+    #classtab-diario .agenda-lesson-card { padding: 2rem; }
     @media (max-width: 768px) {
       #app-sidebar { position: fixed; z-index: 40; }
       .agenda-hero { padding: 1.25rem !important; }
       .agenda-lesson-card { padding: 1rem; }
       .agenda-lesson-card .agenda-time { min-width: 0; }
+      #classtab-diario:not(.hidden) { min-height: calc(100vh - 8rem); }
+      #classtab-diario .agenda-hero { padding: 1.25rem !important; }
+      #classtab-diario .agenda-lessons-panel { min-height: 50vh; padding: 1.25rem; }
+      #classtab-diario #agenda-list,
+      #classtab-diario .agenda-empty { min-height: 38vh; }
+      #classtab-diario .agenda-lesson-card { padding: 1rem; }
     }
   </style>
 </head>
@@ -205,7 +223,7 @@
         </div>
       </header>
 
-        <main class="flex-1 max-w-7xl w-full mx-auto p-6 md:p-8 space-y-8">
+        <main class="flex-1 max-w-screen-2xl w-full mx-auto p-6 md:p-8 space-y-8">
 
     <!-- EASTER EGG / DEBUG IMPERSONATE (SOLO ADMIN) -->
 <div id="debug-impersonate-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
@@ -278,10 +296,10 @@
              3. SPAZIO CLASSE (Stile Fazbear Classroom: Card grandi)
         ====================================================== -->
         <section id="view-spazio-classe" class="view-screen hidden space-y-6">
-          <div class="glass-card p-6 flex flex-wrap items-center justify-between gap-4">
+          <div id="class-space-header" class="glass-card p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
               <div class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Fazbear College • Spazio Classe</div>
-              <h2 id="classe-header-title" class="text-2xl font-black text-white uppercase mt-1">Gestione Sezione -</h2>
+              <h2 id="classe-header-title" class="text-2xl font-black text-white uppercase mt-1">Sezione -</h2>
             </div>
             <button id="btn-back-hub" onclick="window.openView('view-hub-classi')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300">
               🔄 Cambia Classe
@@ -347,7 +365,7 @@
                   </div>
 
                   <div class="pr-4 border-r border-white/10">
-                    <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Agenda Classe</div>
+                    <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Diario di Classe</div>
                     <div class="flex items-center gap-2 mt-0.5">
                       <span id="agenda-date-display" class="text-3xl md:text-4xl font-black text-white tracking-tight">--/--/----</span>
                       <input type="date" id="agenda-date" class="bg-slate-950/80 border border-white/15 rounded-lg px-2 py-1 text-white text-xs font-bold cursor-pointer" title="Scegli data dal calendario" />
@@ -686,6 +704,46 @@
         </div>
     </div>
 </section>
+
+<!-- MODALE EDIT UTENTE (ADMIN) -->
+<div id="modal-edit-user" class="hidden fixed inset-0 z-[80] items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+  <div class="glass-card p-6 w-full max-w-lg space-y-4 border border-indigo-500/30 shadow-2xl">
+    <div class="flex items-center justify-between">
+      <h3 class="text-sm font-black uppercase text-indigo-300 tracking-widest">Modifica Profilo Utente</h3>
+      <button type="button" onclick="window.closeModal('modal-edit-user')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+    </div>
+    
+    <input type="hidden" id="edit-user-id" />
+    
+    <div class="space-y-3">
+      <div>
+        <label class="text-[10px] font-black text-slate-500 uppercase ml-1">Nome Visualizzato</label>
+        <input type="text" id="edit-user-name" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white" />
+      </div>
+      
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-[10px] font-black text-slate-500 uppercase ml-1">Ruolo</label>
+          <input type="text" id="edit-user-role" placeholder="es. Studente, Prof, Admin" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="text-[10px] font-black text-slate-500 uppercase ml-1">Sezione (Solo Studenti)</label>
+          <input type="text" id="edit-user-classe" placeholder="es. A, B, C" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[10px] font-black text-slate-500 uppercase ml-1">Materie (ID separate da virgola)</label>
+        <textarea id="edit-user-subs" rows="2" placeholder="italiano, matematica, scienze..." class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white"></textarea>
+      </div>
+    </div>
+
+    <button onclick="window.saveUserAdmin()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-3 rounded-xl text-xs uppercase tracking-widest transition-all">
+      Salva Modifiche
+    </button>
+  </div>
+</div>
+
       </main>
     </div>
   </div>
@@ -898,6 +956,13 @@ let discordId = localStorage.getItem("fazbear_college_discord_id") || (isLocalHo
     // Gestione schermate interne allo Spazio Classe (Card grandi -> Schermata dedicata)
 window.openClassSub = (sub) => {
   const cardsMenu = document.getElementById("class-cards-menu");
+  const classHeader = document.getElementById("class-space-header");
+  const classTitle = document.getElementById("classe-header-title");
+  if (classHeader) classHeader.classList.toggle("hidden", sub === "diario");
+  if (classTitle && selectedClasse) {
+    classTitle.textContent = sub === "diario" ? "Diario di Classe" : `Sezione ${selectedClasse}`;
+  }
+
   const role = (currentUser.role || "").toLowerCase().trim();
   const isDocenteOAdmin = isDocente(role) || isAdmin(role);
   const isOperativo = ["bidello", "ata", "segreteria", "tecnico", "counselor", "counselor scolastico"].includes(role);
@@ -1466,6 +1531,69 @@ window.renderAdminPanel = () => {
             `;
         }).join("");
     window.openView("view-pannello-admin");
+};
+
+// Apre la modale di modifica con i dati correnti
+window.openEditUserModal = (userId) => {
+  const u = allUsers[userId];
+  if (!u) return;
+
+  document.getElementById("edit-user-id").value = userId;
+  document.getElementById("edit-user-name").value = u.name || "";
+  document.getElementById("edit-user-role").value = u.role || "";
+  document.getElementById("edit-user-classe").value = u.classe || "";
+  
+  // Gestione materie (possono essere in diversi campi a seconda del DB)
+  let rawSubs = u.subjects || u.materie || u.materia || [];
+  if (Array.isArray(rawSubs)) {
+    rawSubs = rawSubs.join(", ");
+  }
+  document.getElementById("edit-user-subs").value = rawSubs;
+
+  window.openModal("modal-edit-user");
+};
+
+// Salva i dati su Firestore e aggiorna la cache locale
+window.saveUserAdmin = async () => {
+  const userId = document.getElementById("edit-user-id").value;
+  if (!userId) return;
+
+  const name = document.getElementById("edit-user-name").value.trim();
+  const role = document.getElementById("edit-user-role").value.trim();
+  const classe = document.getElementById("edit-user-classe").value.trim().toUpperCase();
+  const subsRaw = document.getElementById("edit-user-subs").value;
+  
+  // Trasforma la stringa separata da virgole in un array pulito
+  const subjects = subsRaw.split(",")
+    .map(s => s.trim().toLowerCase())
+    .filter(s => s !== "");
+
+  try {
+    const userRef = doc(db, `${SHARED_ROOT}/assignments/${userId}`);
+    
+    const updateData = {
+      name,
+      role,
+      classe,
+      subjects // Salviamo come 'subjects' per standardizzare
+    };
+
+    await setDoc(userRef, updateData, { merge: true });
+
+    // Aggiorna la cache locale per riflettere i cambiamenti immediatamente
+    allUsers[userId] = { ...allUsers[userId], ...updateData };
+    // Aggiorna anche il sessionStorage
+    sessionStorage.setItem("fazbear_college_users", JSON.stringify(allUsers));
+
+    alert("Utente aggiornato con successo!");
+    window.closeModal("modal-edit-user");
+    
+    // Refresh della tabella admin
+    window.renderAdminPanel();
+  } catch (error) {
+    console.error("Errore durante il salvataggio admin:", error);
+    alert("Errore nel salvataggio dei dati.");
+  }
 };
 
 
